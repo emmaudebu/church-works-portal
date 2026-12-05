@@ -7,6 +7,7 @@ use App\Http\Requests\RegisterMemberRequest;
 use App\Models\Department;
 use App\Models\MemberProfile;
 use App\Models\User;
+use App\Notifications\RegistrationReceived;
 use App\Support\Certificates;
 use App\Support\MemberPhoto;
 use Illuminate\Auth\Events\Registered;
@@ -69,6 +70,8 @@ class RegisteredUserController extends Controller
         });
 
         event(new Registered($user));
+
+        $user->notify(new RegistrationReceived);
 
         return to_route('register.pending');
     }

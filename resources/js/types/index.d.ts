@@ -48,7 +48,18 @@ export interface HomeSlide {
     text: string;
 }
 
+export interface HeroSettings {
+    width: 'full' | 'wide' | 'standard';
+    height: 'photo' | 'screen' | 'custom';
+    custom_height: number;
+    overlay_color: string;
+    overlay_opacity: number;
+    title_size: number;
+    text_size: number;
+}
+
 export interface HomeContent {
+    hero: HeroSettings;
     slides: HomeSlide[];
     welcome: {
         eyebrow: string;
@@ -59,6 +70,8 @@ export interface HomeContent {
         button_link: string;
         image: string;
         small_image: string;
+        overlay_color: string;
+        overlay_opacity: number;
     };
     units: {
         eyebrow: string;
@@ -237,6 +250,14 @@ export interface ReceiptReady {
     image_url: string;
 }
 
+export interface AppNotification {
+    id: string;
+    title: string;
+    body: string;
+    time: string;
+    read: boolean;
+}
+
 export type PageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {
@@ -249,7 +270,9 @@ export type PageProps<
     branding: Branding;
     popup: SitePopupData | null;
     verseToast: VerseToastData | null;
+    heroOverlay: { color: string; opacity: number };
     receiptReady: ReceiptReady | null;
+    notifications: { unread: number; recent: AppNotification[] } | null;
     whatsappTemplates: { greeting: string; temp_password: string } | null;
     flash: {
         success: string | null;

@@ -1,0 +1,142 @@
+import { prefersReducedMotion } from '@/lib/motion';
+import { PageProps } from '@/types';
+import { usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+
+const PARALLAX_PX = 12;
+
+/** "#1A1A1A" and 0.5 as "rgb(26 26 26 / 0.5)". */
+function tint(hex: string, alpha: number) {
+    const [red, green, blue] = [1, 3, 5].map((start) =>
+        parseInt(hex.slice(start, start + 2), 16),
+    );
+
+    return `rgb(${red} ${green} ${blue} / ${alpha})`;
+}
+
+/**
+ * The hero shade: an even tint over the whole picture, a little stronger on
+ * the left behind the words. The strength runs from 0 (the photo as it is)
+ * to 100 (covered completely).
+ */
+export function heroOverlay(color: string, strength: number) {
+    const alpha = strength / 100;
+
+    return `linear-gradient(to right, ${tint(color, alpha * 0.5)}, transparent 60%), linear-gradient(${tint(color, alpha)}, ${tint(color, alpha)})`;
+}
+
+/**
+ * The moving picture behind a hero: pictures that wipe in over each other and
+ * drift slowly, leaning away from the pointer, under the shade chosen in
+ * the settings and a wandering red glow. Place it first inside a
+ * `relative isolate overflow-hidden` element.
+ */
+export default function HeroBackdrop({
+    images,
+    active = 0,
+}: {
+    images: string[];
+    active?: number;
+}) {
+    const shade = usePage<PageProps>().props.heroOverlay;
+    const layer = useRef<HTMLDivElement>(null);
+    const [shown, setShown] = useState({ current: active, previous: active });
+
+    useEffect(() => {
+        setShown((state) =>
+            state.current === active
+                ? state
+                : { current: active, previous: state.current },
+        );
+    }, [active]);
+
+    useEffect(() => {
+        const node = layer.current;
+        const area = node?.parentElement;
+
+        if (!node || !area || prefersReducedMotion()) {
+            return;
+        }
+
+        let frame = 0;
+
+        const move = (event: PointerEvent) => {
+            if (event.pointerType !== 'mouse') {
+                return;
+            }
+
+            const box = area.getBoundingClientRect();
+            const x = (event.clientX - box.left) / box.width - 0.5;
+            const y = (event.clientY - box.top) / box.height - 0.5;
+
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() =>
+                node.style.setProperty(
+                    'transform',
+                    `translate3d(${-x * PARALLAX_PX}px, ${-y * PARALLAX_PX}px, 0)`,
+                ),
+            );
+        };
+
+        const leave = () => node.style.setProperty('transform', 'none');
+
+        area.addEventListener('pointermove', move);
+        area.addEventListener('pointerleave', leave);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            area.removeEventListener('pointermove', move);
+            area.removeEventListener('pointerleave', leave);
+        };
+    }, []);
+
+    return (
+        <>
+            <div
+                ref={layer}
+                aria-hidden="true"
+                className="absolute -inset-2 -z-10 transition-transform duration-700 ease-out"
+            >
+                {images.map((image, index) => {
+                    const current = index === shown.current;
+                    const previous = index === shown.previous && !current;
+
+                    return (
+                        <div
+                            key={`${image}-${index}`}
+                            className={`absolute inset-0 overflow-hidden ${
+                                current
+                                    ? `z-10 ${shown.current !== shown.previous ? 'hero-wipe' : ''}`
+                                    : previous
+                                      ? 'z-0'
+                                      : 'invisible'
+                            }`}
+                        >
+                            <img
+                                src={image}
+                                alt=""
+                                className="hero-drift h-full w-full origin-top object-cover object-[50%_22%]"
+                            />
+                        </div>
+                    );
+                })}
+            </div>
+
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10"
+            >
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        backgroundImage: heroOverlay(
+                            shade.color,
+                            shade.opacity,
+                        ),
+                    }}
+                />
+                <div className="aurora-a absolute -left-[10%] top-[10%] h-[60%] w-[45%] rounded-full bg-primary-700/10 blur-[120px]" />
+            </div>
+        </>
+    );
+}

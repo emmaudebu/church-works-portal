@@ -241,6 +241,15 @@ test('a day must be a real weekday', function () {
 function homeSettings(array $overrides = []): array
 {
     return [
+        'hero' => [
+            'width' => 'wide',
+            'height' => 'photo',
+            'custom_height' => 720,
+            'overlay_color' => '#1A1A1A',
+            'overlay_opacity' => 70,
+            'title_size' => 72,
+            'text_size' => 18,
+        ],
         'slides' => [
             ['id' => 'welcome', 'label' => 'One', 'title' => 'New headline', 'accent' => 'Gold line', 'text' => 'A sentence'],
         ],
@@ -251,6 +260,8 @@ function homeSettings(array $overrides = []): array
             'text' => 'New paragraph',
             'button_label' => 'Go',
             'button_link' => '/news',
+            'overlay_color' => '#1A1A1A',
+            'overlay_opacity' => 0,
         ],
         'units' => [
             'eyebrow' => 'Behind the scenes',
@@ -295,6 +306,87 @@ test('hero text and the welcome section can be changed', function () {
         ->where('home.welcome.text', 'New paragraph')
         ->where('home.welcome.button_link', '/news'));
 });
+
+test('the hero size and overlay can be changed', function () {
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.hero.width', 'wide')
+        ->where('home.hero.height', 'photo')
+        ->where('home.hero.title_size', 72)
+        ->where('home.hero.text_size', 18));
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['hero' => [
+        'width' => 'full',
+        'height' => 'custom',
+        'custom_height' => 640,
+        'overlay_color' => '#3b0a0a',
+        'overlay_opacity' => 35,
+        'title_size' => 88,
+        'text_size' => 20,
+    ]]))->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.hero.width', 'full')
+        ->where('home.hero.height', 'custom')
+        ->where('home.hero.custom_height', 640)
+        ->where('home.hero.overlay_color', '#3B0A0A')
+        ->where('home.hero.overlay_opacity', 35)
+        ->where('home.hero.title_size', 88)
+        ->where('home.hero.text_size', 20));
+
+    $this->get(route('news', ['type' => 'event']))->assertInertia(fn (Assert $page) => $page
+        ->where('heroOverlay.color', '#3B0A0A')
+        ->where('heroOverlay.opacity', 35));
+});
+
+test('hero settings saved before the text sizes existed get the default sizes', function () {
+    $saved = Settings::home();
+    unset($saved['hero']['title_size'], $saved['hero']['text_size']);
+    Settings::set('home', $saved);
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.hero.width', $saved['hero']['width'])
+        ->where('home.hero.title_size', 72)
+        ->where('home.hero.text_size', 18));
+});
+
+test('the hero settings only take known sizes and a dark overlay', function (array $hero, string $error) {
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['hero' => [...homeSettings()['hero'], ...$hero]]))
+        ->assertSessionHasErrors($error);
+})->with([
+    'an unknown width' => [['width' => 'huge'], 'hero.width'],
+    'an unknown height' => [['height' => 'tiny'], 'hero.height'],
+    'too short' => [['custom_height' => 200], 'hero.custom_height'],
+    'too tall' => [['custom_height' => 2000], 'hero.custom_height'],
+    'a light colour' => [['overlay_color' => '#F5F5F5'], 'hero.overlay_color'],
+    'over 100' => [['overlay_opacity' => 120], 'hero.overlay_opacity'],
+    'a tiny headline' => [['title_size' => 20], 'hero.title_size'],
+    'a huge headline' => [['title_size' => 200], 'hero.title_size'],
+    'a tiny sentence' => [['text_size' => 8], 'hero.text_size'],
+    'a huge sentence' => [['text_size' => 60], 'hero.text_size'],
+]);
+
+test('the welcome picture starts without a shade and can be given one', function () {
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.welcome.overlay_opacity', 0));
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['welcome' => [
+        ...homeSettings()['welcome'],
+        'overlay_color' => '#b81c19',
+        'overlay_opacity' => 30,
+    ]]))->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.welcome.overlay_color', '#B81C19')
+        ->where('home.welcome.overlay_opacity', 30));
+});
+
+test('the welcome shade needs a colour and an opacity from 0 to 100', function (array $overlay, string $error) {
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['welcome' => [...homeSettings()['welcome'], ...$overlay]]))
+        ->assertSessionHasErrors($error);
+})->with([
+    'not a colour' => [['overlay_color' => 'red'], 'welcome.overlay_color'],
+    'over 100' => [['overlay_opacity' => 120], 'welcome.overlay_opacity'],
+]);
 
 test('the units section starts plain and its text can be changed', function () {
     $this->get('/')->assertInertia(fn (Assert $page) => $page

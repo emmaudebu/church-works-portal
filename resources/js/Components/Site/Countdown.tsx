@@ -41,26 +41,34 @@ export default function Countdown({
         <div
             role="timer"
             aria-label={`Starts in ${time.Days} days, ${time.Hrs} hours and ${time.Min} minutes`}
-            className="grid grid-cols-4 gap-2"
+            className={`grid grid-cols-4 divide-x overflow-hidden rounded-xl ${
+                tone === 'dark'
+                    ? 'divide-white/10 bg-black/35 ring-1 ring-white/10'
+                    : 'divide-line bg-white ring-1 ring-line'
+            }`}
         >
-            {Object.entries(time).map(([label, value]) => (
+            {Object.entries(time).map(([label, value], index) => (
                 <div
                     key={label}
                     aria-hidden="true"
-                    className={`rounded-lg px-2 py-2 text-center ${
-                        tone === 'dark'
-                            ? 'bg-white/10 text-white'
-                            : 'bg-neutral-50 text-neutral-900'
-                    }`}
+                    className="px-1 py-2 text-center"
                 >
-                    <span className="block font-serif text-xl tabular-nums">
+                    <span
+                        className={`block font-body text-xl font-bold leading-none tabular-nums ${
+                            index === 0
+                                ? tone === 'dark'
+                                    ? 'text-gold-300'
+                                    : 'text-primary-700'
+                                : tone === 'dark'
+                                  ? 'text-white'
+                                  : 'text-neutral-900'
+                        }`}
+                    >
                         {String(value).padStart(2, '0')}
                     </span>
                     <span
-                        className={`text-[10px] uppercase tracking-wider ${
-                            tone === 'dark'
-                                ? 'text-silver-300'
-                                : 'text-neutral-600'
+                        className={`mt-1 block text-[0.625rem] font-semibold uppercase tracking-wider ${
+                            tone === 'dark' ? 'text-white/65' : 'text-cocoa'
                         }`}
                     >
                         {label}

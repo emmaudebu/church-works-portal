@@ -93,9 +93,7 @@ class PaymentReviews
     {
         $first = $payments->first();
 
-        if ($first->user->pushSubscriptions()->exists()) {
-            $first->user->notify(new PaymentDecided($first->purpose, $approved));
-        }
+        $first->user->notify(new PaymentDecided($first->purpose, $approved));
     }
 
     /**

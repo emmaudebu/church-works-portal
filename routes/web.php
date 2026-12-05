@@ -19,6 +19,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ElectionController;
 use App\Http\Controllers\GalleryUploadController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\PostController;
@@ -170,6 +171,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/settings/verses', [SettingsController::class, 'updateVerseToast'])->name('settings.verses');
             Route::post('/settings/popup', [SettingsController::class, 'updatePopup'])->name('settings.popup');
             Route::post('/settings/paystack', [SettingsController::class, 'updatePaystack'])->name('settings.paystack');
+            Route::put('/settings/mail', [SettingsController::class, 'updateMail'])->name('settings.mail');
+            Route::post('/settings/mail/test', [SettingsController::class, 'sendTestEmail'])->name('settings.mail.test');
             Route::put('/settings/whatsapp', [SettingsController::class, 'updateWhatsapp'])->name('settings.whatsapp');
             Route::put('/settings/permissions', [SettingsController::class, 'updatePermissions'])->name('settings.permissions');
             Route::post('/settings/super-admins', [SettingsController::class, 'storeSuperAdmin'])->name('settings.super-admins.store');
@@ -182,6 +185,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/photos/{user}', [PhotoController::class, 'show'])->name('photos.show');
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.store');
     Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
+    Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
     Route::get('/receipts/{payment}', [PaymentController::class, 'receipt'])->name('payments.receipt');
     Route::get('/receipts/{payment}/download/{format?}', [PaymentController::class, 'downloadReceipt'])->whereIn('format', ['pdf', 'jpg'])->name('payments.receipt.download');
     Route::get('/certificates/{user}/{type}', [CertificateController::class, 'show'])->name('certificates.show');

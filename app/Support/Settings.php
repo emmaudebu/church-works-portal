@@ -88,7 +88,20 @@ class Settings
         ],
     ];
 
+    public const HERO_WIDTHS = ['full', 'wide', 'standard'];
+
+    public const HERO_HEIGHTS = ['photo', 'screen', 'custom'];
+
     public const DEFAULT_HOME = [
+        'hero' => [
+            'width' => 'wide',
+            'height' => 'photo',
+            'custom_height' => 720,
+            'overlay_color' => '#1A1A1A',
+            'overlay_opacity' => 35,
+            'title_size' => 72,
+            'text_size' => 18,
+        ],
         'slides' => [
             [
                 'id' => 'welcome',
@@ -124,6 +137,8 @@ class Settings
             'button_link' => '/departments',
             'image' => '/images/site/cross.jpg',
             'small_image' => '/images/site/surrender.jpg',
+            'overlay_color' => '#1A1A1A',
+            'overlay_opacity' => 0,
         ],
         'units' => [
             'eyebrow' => 'Behind every service',
@@ -298,11 +313,27 @@ class Settings
     }
 
     /**
-     * @return array{slides: array<int, array<string, string>>, welcome: array<string, string>, units: array<string, mixed>, join: array<string, mixed>}
+     * @return array{hero: array{width: string, height: string, custom_height: int, overlay_color: string, overlay_opacity: int, title_size: int, text_size: int}, slides: array<int, array<string, string>>, welcome: array<string, string>, units: array<string, mixed>, join: array<string, mixed>}
      */
     public static function home(): array
     {
-        return [...self::DEFAULT_HOME, ...self::get('home', [])];
+        $home = [...self::DEFAULT_HOME, ...self::get('home', [])];
+        $home['hero'] = [...self::DEFAULT_HOME['hero'], ...$home['hero']];
+        $home['welcome'] = [...self::DEFAULT_HOME['welcome'], ...$home['welcome']];
+
+        return $home;
+    }
+
+    /**
+     * The shade over the pictures of every hero and page banner.
+     *
+     * @return array{color: string, opacity: int}
+     */
+    public static function heroOverlay(): array
+    {
+        $hero = self::home()['hero'];
+
+        return ['color' => $hero['overlay_color'], 'opacity' => $hero['overlay_opacity']];
     }
 
     /**
@@ -315,6 +346,7 @@ class Settings
         $home = self::home();
 
         return [
+            'hero' => $home['hero'],
             'slides' => array_map(
                 fn (array $slide) => [...$slide, 'image' => self::imageUrl($slide['image'])],
                 $home['slides'],
@@ -336,6 +368,23 @@ class Settings
                 ),
             ],
         ];
+    }
+
+    /**
+     * The team's own photographs from the homepage, for the banners of
+     * other pages.
+     *
+     * @return list<string>
+     */
+    public static function heroPictures(): array
+    {
+        $home = self::home();
+
+        return array_values(array_unique(array_map(self::imageUrl(...), [
+            ...array_column($home['slides'], 'image'),
+            $home['welcome']['image'],
+            $home['welcome']['small_image'],
+        ])));
     }
 
     private static function imageUrl(string $path): string

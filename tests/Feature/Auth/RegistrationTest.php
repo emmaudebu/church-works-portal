@@ -2,9 +2,12 @@
 
 use App\Models\Department;
 use App\Models\User;
+use App\Notifications\RegistrationReceived;
+use App\Support\Settings;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -182,4 +185,26 @@ test('an email is required so a password can be reset', function () {
     $this->post('/register', [...$this->registration, 'email' => ''])->assertSessionHasErrors('email');
 
     expect(User::count())->toBe(0);
+});
+
+test('a new member is emailed that their registration was received', function () {
+    Notification::fake();
+
+    $this->post('/register', $this->registration);
+
+    $user = User::firstWhere('email', 'new.member@example.com');
+
+    Notification::assertSentTo($user, RegistrationReceived::class, fn (RegistrationReceived $notification) => str_contains(
+        implode(' ', $notification->toMail($user)->introLines),
+        $user->member_id,
+    ));
+});
+
+test('the registration email is not sent when switched off', function () {
+    Notification::fake();
+    Settings::set('mail', ['emails' => ['registration_received' => false]]);
+
+    $this->post('/register', $this->registration);
+
+    Notification::assertNotSentTo(User::firstWhere('email', 'new.member@example.com'), RegistrationReceived::class);
 });

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetPasswordNotification;
 use App\Support\CurrentDepartment;
 use App\Support\Offices;
 use App\Support\Socials;
@@ -60,6 +61,24 @@ class User extends Authenticatable
             'show_on_site' => 'boolean',
             'socials' => 'array',
         ];
+    }
+
+    /**
+     * The first name, to greet the member with.
+     */
+    public function firstName(): string
+    {
+        return Str::before(trim($this->full_name), ' ');
+    }
+
+    /**
+     * Send the church's own forgot password email.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     /**

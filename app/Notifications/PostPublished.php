@@ -16,19 +16,37 @@ class PostPublished extends Notification implements ShouldQueue
     public function __construct(public Post $post) {}
 
     /**
+     * The bell always; the push message only reaches devices that switched it on.
+     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return [WebPushChannel::class];
+        return ['database', WebPushChannel::class];
+    }
+
+    /**
+     * What the bell in the portal and the push message both show.
+     *
+     * @return array{title: string, body: string, url: string}
+     */
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => $this->post->title,
+            'body' => $this->post->toCard()['excerpt'],
+            'url' => route('posts.show', $this->post, absolute: false),
+        ];
     }
 
     public function toWebPush(object $notifiable, mixed $notification): WebPushMessage
     {
+        $message = $this->toArray($notifiable);
+
         return (new WebPushMessage)
-            ->title($this->post->title)
-            ->body($this->post->toCard()['excerpt'])
+            ->title($message['title'])
+            ->body($message['body'])
             ->icon('/images/icons/icon-192.png')
-            ->data(['url' => route('posts.show', $this->post, absolute: false)]);
+            ->data(['url' => $message['url']]);
     }
 }

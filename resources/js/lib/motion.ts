@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useLayoutEffect, useState } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,4 +112,73 @@ export function useCountUp(target: number, element: RefObject<HTMLElement | null
     }, [target, element]);
 
     return value;
+}
+
+/** The id of the section currently in view, for highlighting a page menu. */
+export function useScrollSpy(ids: string[]) {
+    const [active, setActive] = useState(ids[0] ?? null);
+    const key = ids.join('|');
+
+    useEffect(() => {
+        const visible = new Map<string, number>();
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) =>
+                    entry.isIntersecting
+                        ? visible.set(entry.target.id, entry.boundingClientRect.top)
+                        : visible.delete(entry.target.id),
+                );
+
+                const first = ids.find((id) => visible.has(id));
+
+                if (first) {
+                    setActive(first);
+                }
+            },
+            { rootMargin: '-25% 0px -55% 0px' },
+        );
+
+        ids.forEach((id) => {
+            const element = document.getElementById(id);
+
+            if (element) {
+                observer.observe(element);
+            }
+        });
+
+        return () => observer.disconnect();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [key]);
+
+    return active;
+}
+
+/**
+ * Calls back with how far the page has scrolled, once per frame at most.
+ * Writing straight to styles keeps scrolling smooth without re-rendering.
+ */
+export function useScrollFrame(onScroll: (scrollY: number) => void) {
+    const latest = useRef(onScroll);
+
+    latest.current = onScroll;
+
+    useEffect(() => {
+        let frame = 0;
+
+        const update = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => latest.current(window.scrollY));
+        };
+
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', update);
+            window.removeEventListener('resize', update);
+        };
+    }, []);
 }

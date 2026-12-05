@@ -25,7 +25,7 @@ export default function MemberCarousel({
     const track = useRef<HTMLUListElement>(null);
     const [paused, setPaused] = useState(false);
     const [selected, setSelected] = useState<TeamMember | null>(null);
-    const [showGrid, setShowGrid] = useState(false);
+    const [showGrid, setShowGrid] = useState(true);
 
     const move = (direction: 1 | -1) => {
         const element = track.current;

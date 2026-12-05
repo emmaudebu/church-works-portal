@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\PostPublished;
 use App\Support\CurrentDepartment;
 use App\Support\RichText;
+use App\Support\Settings;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
@@ -265,6 +266,16 @@ test('guests can read news but must log in for announcements', function () {
 
     $this->get(route('posts.show', $news))->assertOk();
     $this->get(route('posts.show', $announcement))->assertRedirect(route('login', absolute: false));
+});
+
+test('news pages open on the team photos from the homepage', function () {
+    $firstSlide = Settings::presentHome()['slides'][0]['image'];
+
+    $this->get(route('news', ['type' => 'event']))
+        ->assertInertia(fn (Assert $page) => $page->where('heroImages.0', $firstSlide));
+
+    $this->actingAs($this->member)->get(route('member.events'))
+        ->assertInertia(fn (Assert $page) => $page->where('heroImages.0', $firstSlide));
 });
 
 test('an announcement is hidden from other departments', function () {

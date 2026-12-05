@@ -2,6 +2,7 @@ import Avatar from '@/Components/Avatar';
 import InstallPrompt from '@/Components/InstallPrompt';
 import ReceiptPrompt from '@/Components/ReceiptPrompt';
 import Logo from '@/Components/Logo';
+import NotificationBell from '@/Components/NotificationBell';
 import {
     HOP,
     NavItem,
@@ -20,7 +21,6 @@ import Toast from '@/Components/Toast';
 import { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
-    Bell,
     CalendarCheck,
     CalendarDays,
     Home,
@@ -165,13 +165,7 @@ export default function MemberLayout({
                         </span>
                         <span className="hidden lg:block" />
                         <div className="flex items-center gap-3">
-                            <button
-                                type="button"
-                                aria-label="Notifications"
-                                className="rounded-lg p-2 text-neutral-600 transition hover:text-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
-                            >
-                                <Bell size={20} strokeWidth={1.75} />
-                            </button>
+                            <NotificationBell />
                             {user.is_admin && (
                                 <Link
                                     href={route('admin.dashboard')}

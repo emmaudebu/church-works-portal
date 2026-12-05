@@ -1,13 +1,12 @@
 import DepartmentCard from '@/Components/DepartmentCard';
 import EmptyState from '@/Components/EmptyState';
-import PostCard from '@/Components/PostCard';
+import ArrowLink from '@/Components/Site/ArrowLink';
 import BestMemberSpotlight, {
     Spotlight,
 } from '@/Components/Site/BestMemberSpotlight';
 import Countdown from '@/Components/Site/Countdown';
-import CountUp from '@/Components/Site/CountUp';
-import FloatingShapes from '@/Components/Site/FloatingShapes';
 import HeroSlider from '@/Components/Site/HeroSlider';
+import PostShowcase from '@/Components/Site/PostShowcase';
 import SectionHeading from '@/Components/Site/SectionHeading';
 import UnitGrid from '@/Components/Site/UnitGrid';
 import PublicLayout from '@/Layouts/PublicLayout';
@@ -18,7 +17,15 @@ import {
     PostCard as PostCardData,
 } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Clock, MapPin, Newspaper } from 'lucide-react';
+import {
+    ArrowRight,
+    ArrowUpRight,
+    CalendarClock,
+    Church,
+    Clock,
+    MapPin,
+    Newspaper,
+} from 'lucide-react';
 
 type NextService = {
     title: string;
@@ -27,70 +34,154 @@ type NextService = {
     opens_at: string;
 };
 
-function ArrowLink({ href, label }: { href: string; label: string }) {
-    const external = href.startsWith('http');
-    const Anchor = external ? 'a' : Link;
+const CONTAINER = 'mx-auto w-full max-w-7xl px-4 md:px-8';
 
+/** How far across the page the hero reaches, from the homepage settings. */
+const HERO_WIDTHS = {
+    full: 'w-full',
+    wide: 'mx-auto w-full max-w-[96rem] px-2 md:px-4',
+    standard: CONTAINER,
+};
+
+const SHORT_VERSE_LENGTH = 90;
+
+const FALLBACK_VERSES = [
+    {
+        text: 'The LORD is my shepherd; I shall not want.',
+        reference: 'Psalm 23:1',
+    },
+    {
+        text: 'I can do all things through Christ which strengtheneth me.',
+        reference: 'Philippians 4:13',
+    },
+];
+
+function LatestNews({ post }: { post: PostCardData }) {
     return (
-        <Anchor
-            href={href}
-            {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+        <Link
+            href={route('posts.show', post.id)}
+            className="reveal group mt-4 flex items-center justify-between gap-4 rounded-[1.25rem] border border-line bg-white p-4 transition-colors duration-150 hover:border-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
         >
-            {label}
-            <ArrowRight
-                size={16}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="transition group-hover:translate-x-1"
-            />
-        </Anchor>
+            <span className="flex min-w-0 items-center gap-4">
+                <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-primary-700 text-white">
+                    <span className="font-mono text-sm font-bold leading-none tabular-nums">
+                        {post.day}
+                    </span>
+                    <span className="mt-0.5 text-xs font-medium uppercase leading-none">
+                        {post.month}
+                    </span>
+                </span>
+                <span className="min-w-0">
+                    <span className="block text-xs font-medium uppercase tracking-wider text-primary-700">
+                        Latest news
+                    </span>
+                    <span className="block truncate text-base font-semibold text-neutral-900">
+                        {post.title}
+                    </span>
+                </span>
+            </span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-neutral-900 transition-colors duration-150 group-hover:border-primary-700 group-hover:bg-primary-700 group-hover:text-white">
+                <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+        </Link>
     );
 }
 
-function SpotlightCard({ post, label }: { post: PostCardData; label: string }) {
+type ServiceTime = { key: string; title: string; day: string; time: string };
+
+/** The weekly gatherings as tiles, with the next one picked out in red. */
+function ServiceTimes({
+    services,
+    nextTitle,
+}: {
+    services: ServiceTime[];
+    nextTitle: string | null;
+}) {
     return (
-        <div className="p-6 md:p-8">
-            <p className="eyebrow">{label}</p>
-            <div className="mt-4 flex items-start gap-4">
-                <div className="flex w-16 shrink-0 flex-col items-center rounded-t-full bg-primary-900 px-1 pb-2 pt-4 text-white">
-                    <span className="font-serif text-2xl leading-none tabular-nums text-gold-300">
-                        {post.day}
-                    </span>
-                    <span className="mt-1 text-xs uppercase tracking-wider">
-                        {post.month}
-                    </span>
-                </div>
-                <div className="min-w-0">
-                    <Link
-                        href={route('posts.show', post.id)}
-                        className="font-serif text-xl font-semibold leading-snug hover:text-primary-700 focus:outline-none focus-visible:underline"
-                    >
-                        {post.title}
-                    </Link>
-                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-neutral-600">
-                        <span className="inline-flex items-center gap-1">
-                            <Clock
-                                size={16}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                            />
-                            {post.date_label}
-                        </span>
-                        {post.venue && (
-                            <span className="inline-flex items-center gap-1">
-                                <MapPin
-                                    size={16}
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                />
-                                {post.venue}
-                            </span>
-                        )}
-                    </p>
-                </div>
+        <div className="reveal relative mt-6 grid items-center gap-8 overflow-hidden rounded-3xl border border-line bg-white p-6 md:p-8 lg:grid-cols-12">
+            <Church
+                aria-hidden="true"
+                strokeWidth={0.75}
+                className="pointer-events-none absolute -bottom-10 -left-8 h-48 w-48 text-sand"
+            />
+            <div className="relative flex flex-col gap-2 lg:col-span-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary-700">
+                    Service times
+                </p>
+                <h3 className="text-[1.75rem] font-bold leading-tight text-neutral-900">
+                    Worship <em className="text-primary-700">with us</em>
+                </h3>
+                <p className="max-w-sm text-sm leading-relaxed text-cocoa">
+                    The team is in place at every gathering, so every word is
+                    heard and every moment is seen.
+                </p>
             </div>
-            <p className="mt-3 text-sm text-neutral-600">{post.excerpt}</p>
+
+            <ul
+                className={`relative grid gap-4 lg:col-span-7 ${services.length > 1 ? 'sm:grid-cols-2' : ''}`}
+            >
+                {services.map((service) => {
+                    const isNext = service.title === nextTitle;
+
+                    return (
+                        <li
+                            key={service.key}
+                            className={`relative flex items-center gap-4 rounded-[1.25rem] border p-4 transition-colors duration-150 ${
+                                isNext
+                                    ? 'border-primary-700 bg-primary-700 text-white'
+                                    : 'border-line bg-cream hover:border-primary-700'
+                            }`}
+                        >
+                            <span
+                                className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl ${
+                                    isNext
+                                        ? 'bg-white text-primary-700'
+                                        : 'bg-obsidian-900 text-gold-300'
+                                }`}
+                            >
+                                <span className="font-mono text-base font-bold leading-none">
+                                    {service.day.slice(0, 3).toUpperCase()}
+                                </span>
+                                <span
+                                    className={`mt-1 text-[0.625rem] font-medium uppercase tracking-wider ${isNext ? 'text-cocoa' : 'text-white/60'}`}
+                                >
+                                    Weekly
+                                </span>
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block">
+                                    <span
+                                        className={`truncate text-sm font-semibold ${isNext ? 'pr-14 text-white' : 'text-neutral-900'}`}
+                                    >
+                                        {service.title}
+                                    </span>
+                                    {isNext && (
+                                        <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-gold-300 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-obsidian-900">
+                                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-700" />
+                                            Next
+                                        </span>
+                                    )}
+                                </span>
+                                <span
+                                    className={`mt-1 flex items-center gap-1.5 font-mono text-xl font-bold tabular-nums ${isNext ? 'text-white' : 'text-neutral-900'}`}
+                                >
+                                    <Clock
+                                        size={16}
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                        className={
+                                            isNext
+                                                ? 'text-gold-300'
+                                                : 'text-primary-700'
+                                        }
+                                    />
+                                    {service.time}
+                                </span>
+                            </span>
+                        </li>
+                    );
+                })}
+            </ul>
         </div>
     );
 }
@@ -105,7 +196,6 @@ export default function Welcome({
     nextEvent,
     latestNews,
     serviceTimes,
-    stats,
 }: {
     home: HomeContent;
     units: string[];
@@ -115,325 +205,400 @@ export default function Welcome({
     nextService: NextService | null;
     nextEvent: PostCardData | null;
     latestNews: PostCardData | null;
-    serviceTimes: { key: string; title: string; day: string; time: string }[];
-    stats: {
-        members: number;
-        departments: number;
-        units: number;
-        services: number;
-    };
+    serviceTimes: ServiceTime[];
 }) {
-    const { auth, singleDepartment } = usePage<PageProps>().props;
+    const { auth, singleDepartment, verseToast } = usePage<PageProps>().props;
     const { user } = auth;
 
-    const topBar = nextService && (
-        <div className="hidden border-b border-white/15 md:block">
-            <p className="mx-auto max-w-7xl px-8 py-2 text-xs">
-                <span className="text-gold-300">Next gathering</span>{' '}
-                <strong className="font-semibold">{nextService.title}</strong>{' '}
-                {nextService.date_label}, {nextService.time}
-            </p>
-        </div>
+    const shortVerses = (verseToast?.verses ?? []).filter(
+        (verse) => verse.text.length <= SHORT_VERSE_LENGTH,
     );
+    const verses = (
+        shortVerses.length >= 2 ? shortVerses : FALLBACK_VERSES
+    ).slice(0, 2);
 
-    const spotlight = [
-        nextEvent && { post: nextEvent, label: 'Next event' },
-        latestNews && { post: latestNews, label: 'Latest news' },
-    ].filter((item) => !!item);
+    const accountActions = (tone: 'red' | 'white') =>
+        user ? (
+            <ArrowLink
+                href={route('dashboard')}
+                label="Go to my dashboard"
+                tone={tone}
+            />
+        ) : (
+            <>
+                <ArrowLink
+                    href={route('register')}
+                    label="Join the team"
+                    tone={tone}
+                />
+                <Link
+                    href={route('login')}
+                    className="inline-flex items-center rounded-full border border-white/40 px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                    Login
+                </Link>
+            </>
+        );
 
     return (
-        <PublicLayout topBar={topBar}>
+        <PublicLayout>
             <Head title="Serving with Excellence">
-                <link
-                    rel="preload"
-                    as="image"
-                    href={home.slides[0].image}
-                />
+                <link rel="preload" as="image" href={home.slides[0].image} />
             </Head>
 
-            <HeroSlider
-                slides={home.slides}
-                actions={
-                    user ? (
-                        <Link
-                            href={route('dashboard')}
-                            className="inline-flex items-center gap-2 rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold transition hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
-                        >
-                            Go to my dashboard
-                            <ArrowRight
-                                size={16}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                            />
-                        </Link>
-                    ) : (
-                    <>
-                        <Link
-                            href={route('register')}
-                            className="inline-flex items-center gap-2 rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold transition hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
-                        >
-                            Register
-                            <ArrowRight
-                                size={16}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                            />
-                        </Link>
-                        <Link
-                            href={route('login')}
-                            className="rounded-full border border-white/60 px-6 py-3 text-sm font-semibold transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
-                        >
-                            Login
-                        </Link>
-                    </>
-                    )
-                }
-                aside={
-                    nextService && (
-                        <aside className="animate-float rounded-2xl border border-white/15 bg-charcoal-900/70 p-5 backdrop-blur">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
-                                Next gathering
-                            </p>
-                            <p className="mt-2 font-serif text-2xl">
-                                {nextService.title}
-                            </p>
-                            <p className="text-sm text-silver-300">
-                                {nextService.date_label}, {nextService.time}
-                            </p>
-                            <div className="mt-4">
-                                <Countdown to={nextService.opens_at} />
-                            </div>
-                        </aside>
-                    )
-                }
-            />
+            <div className="flex flex-col gap-16 pt-6">
+                <section className={HERO_WIDTHS[home.hero.width]}>
+                    <HeroSlider
+                        settings={home.hero}
+                        slides={home.slides}
+                        actions={accountActions('red')}
+                        aside={
+                            (nextService || nextEvent) && (
+                                <aside
+                                    aria-label="Upcoming"
+                                    className="animate-fade-up rounded-[1.25rem] bg-gradient-to-br from-gold-300/80 via-white/15 to-primary-500/70 p-px shadow-[0_12px_40px_rgb(0_0_0/0.35)]"
+                                    style={{ animationDelay: '500ms' }}
+                                >
+                                    <div className="overflow-hidden rounded-[calc(1.25rem-1px)] bg-obsidian-900/55 backdrop-blur-xl">
+                                        {nextService && (
+                                            <div className="p-4">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <p className="inline-flex items-center gap-1.5 rounded-full bg-primary-700 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-white">
+                                                        <span className="relative flex h-1.5 w-1.5">
+                                                            <span className="absolute inset-0 animate-ping rounded-full bg-gold-300" />
+                                                            <span className="relative h-1.5 w-1.5 rounded-full bg-gold-300" />
+                                                        </span>
+                                                        Next gathering
+                                                    </p>
+                                                    <CalendarClock
+                                                        size={18}
+                                                        strokeWidth={1.75}
+                                                        aria-hidden="true"
+                                                        className="text-gold-300"
+                                                    />
+                                                </div>
+                                                <h2 className="mt-3 text-xl font-semibold leading-tight text-white">
+                                                    {nextService.title}
+                                                </h2>
+                                                <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-white/85">
+                                                    <Clock
+                                                        size={14}
+                                                        strokeWidth={2}
+                                                        aria-hidden="true"
+                                                        className="shrink-0 text-gold-300"
+                                                    />
+                                                    {nextService.date_label} ·{' '}
+                                                    {nextService.time}
+                                                </p>
+                                                <div className="mt-3">
+                                                    <Countdown
+                                                        to={
+                                                            nextService.opens_at
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
 
-            {spotlight.length > 0 && (
-                <div className="relative z-10 mx-auto -mt-16 max-w-7xl px-4 md:-mt-24 md:px-8">
-                    <div
-                        className={`reveal card grid divide-y divide-neutral-200 md:divide-x md:divide-y-0 ${
-                            spotlight.length > 1 ? 'md:grid-cols-2' : ''
-                        }`}
-                    >
-                        {spotlight.map((item) => (
-                            <SpotlightCard key={item.label} {...item} />
-                        ))}
-                    </div>
-                </div>
-            )}
+                                        {nextEvent && (
+                                            <Link
+                                                href={route(
+                                                    'posts.show',
+                                                    nextEvent.id,
+                                                )}
+                                                className="group flex items-center gap-2.5 border-t border-white/15 px-3.5 py-2.5 transition-colors duration-150 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-300"
+                                            >
+                                                <span className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-white text-neutral-900">
+                                                    <span className="font-mono text-sm font-bold leading-none tabular-nums">
+                                                        {nextEvent.day}
+                                                    </span>
+                                                    <span className="mt-0.5 text-xs font-medium uppercase leading-none text-primary-700">
+                                                        {nextEvent.month}
+                                                    </span>
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block text-xs font-medium uppercase tracking-wider text-gold-300">
+                                                        Next event
+                                                    </span>
+                                                    <span className="block truncate text-sm font-semibold text-white">
+                                                        {nextEvent.title}
+                                                    </span>
+                                                    {nextEvent.venue && (
+                                                        <span className="flex items-center gap-1 truncate text-xs text-white/70">
+                                                            <MapPin
+                                                                size={12}
+                                                                strokeWidth={
+                                                                    1.75
+                                                                }
+                                                                aria-hidden="true"
+                                                                className="shrink-0"
+                                                            />
+                                                            {nextEvent.venue}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <ArrowUpRight
+                                                    size={18}
+                                                    strokeWidth={1.75}
+                                                    aria-hidden="true"
+                                                    className="shrink-0 text-white/60 transition group-hover:text-gold-300"
+                                                />
+                                            </Link>
+                                        )}
+                                    </div>
+                                </aside>
+                            )
+                        }
+                    />
 
-            <section className="relative overflow-hidden">
-                <FloatingShapes />
-                <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 md:px-8 lg:grid-cols-2">
-                <div className="reveal relative mx-auto w-full max-w-md lg:mx-0">
-                    <img
-                        src={home.welcome.image}
-                        alt=""
-                        loading="lazy"
-                        className="aspect-[4/5] w-4/5 rounded-t-full object-cover shadow-soft"
-                    />
-                    <div className="absolute right-0 top-10 flex h-32 w-32 animate-pulse flex-col items-center justify-center rounded-full bg-primary-700 text-center text-white ring-4 ring-gold-500/40">
-                        <span className="font-serif text-3xl tabular-nums">
-                            <CountUp value={stats.members} />
-                        </span>
-                        <span className="px-3 text-[10px] uppercase leading-tight tracking-wider">
-                            Team members
-                        </span>
-                    </div>
-                    <img
-                        src={home.welcome.small_image}
-                        alt=""
-                        loading="lazy"
-                        className="absolute -bottom-6 right-2 h-40 w-40 animate-float rounded-full border-4 border-white object-cover shadow-soft"
-                    />
-                </div>
-                <div className="reveal">
-                    <p className="eyebrow">{home.welcome.eyebrow}</p>
-                    <h2 className="mt-2 text-4xl leading-tight md:text-5xl">
-                        {home.welcome.title}{' '}
-                        <em className="font-medium text-primary-700">
-                            {home.welcome.accent}
-                        </em>
-                    </h2>
-                    <p className="mt-5 whitespace-pre-line text-neutral-600">
-                        {home.welcome.text}
-                    </p>
-                    <dl className="mt-8 grid grid-cols-3 divide-x divide-neutral-200 border-y border-neutral-200">
-                        {[
-                            [stats.members, 'Members'],
-                            singleDepartment
-                                ? [stats.units, 'Technical units']
-                                : [stats.departments, 'Departments'],
-                            [stats.services, 'Services a week'],
-                        ].map(([value, label]) => (
-                            <div key={label} className="px-3 py-4 first:pl-0">
-                                <dt className="sr-only">{label}</dt>
-                                <dd className="font-serif text-3xl tabular-nums">
-                                    <CountUp value={Number(value)} />
-                                </dd>
-                                <p className="text-sm text-neutral-600">
-                                    {label}
+                    {latestNews && (
+                        <div
+                            className={
+                                home.hero.width === 'full' ? 'px-2 md:px-4' : ''
+                            }
+                        >
+                            <LatestNews post={latestNews} />
+                        </div>
+                    )}
+                </section>
+
+                <section className={CONTAINER}>
+                    <div className="grid items-stretch gap-6 lg:grid-cols-12">
+                        <div className="reveal flex flex-col justify-between gap-6 rounded-3xl border border-line bg-white p-8 md:p-10 lg:col-span-6">
+                            <div className="flex flex-col gap-4">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-primary-700">
+                                    {home.welcome.eyebrow}
+                                </p>
+                                <h2 className="text-balance text-[1.75rem] font-bold leading-tight text-neutral-900 md:text-[2.75rem] md:leading-[1.15]">
+                                    {home.welcome.title}{' '}
+                                    <em className="text-primary-700">
+                                        {home.welcome.accent}
+                                    </em>
+                                </h2>
+                                <p className="max-w-prose whitespace-pre-line text-pretty text-base leading-relaxed text-cocoa">
+                                    {home.welcome.text}
                                 </p>
                             </div>
-                        ))}
-                    </dl>
-                    <div className="mt-8">
-                        <ArrowLink
-                            href={home.welcome.button_link}
-                            label={home.welcome.button_label}
-                        />
-                    </div>
-                </div>
-                </div>
-            </section>
+                            <div>
+                                <ArrowLink
+                                    href={home.welcome.button_link}
+                                    label={home.welcome.button_label}
+                                />
+                            </div>
+                        </div>
 
-            {singleDepartment && units.length > 0 && (
-                <section
-                    className="relative overflow-hidden py-20 text-white"
-                    style={{ backgroundColor: home.units.overlay_color }}
-                >
-                    {home.units.image && (
-                        <>
+                        <div className="reveal group relative min-h-[22.5rem] overflow-hidden rounded-3xl border border-line bg-obsidian-900 lg:col-span-6">
                             <img
-                                src={home.units.image}
+                                src={home.welcome.image}
                                 alt=""
                                 loading="lazy"
-                                className="absolute inset-0 h-full w-full object-cover"
+                                className="absolute inset-0 h-full w-full object-cover object-[50%_28%] transition duration-700 group-hover:scale-105"
                             />
                             <div
                                 aria-hidden="true"
                                 className="absolute inset-0"
                                 style={{
-                                    backgroundColor: home.units.overlay_color,
-                                    opacity: home.units.overlay_opacity / 100,
+                                    backgroundColor: home.welcome.overlay_color,
+                                    opacity: home.welcome.overlay_opacity / 100,
                                 }}
                             />
-                        </>
-                    )}
-                    <div className="relative mx-auto max-w-7xl px-4 md:px-8">
-                        <div className="reveal mb-10 max-w-2xl">
-                            {home.units.eyebrow && (
-                                <p className="eyebrow text-gold-300">
-                                    {home.units.eyebrow}
-                                </p>
-                            )}
-                            <h2 className="mt-2 text-4xl leading-tight text-white">
-                                {home.units.title}{' '}
-                                <em className="font-medium text-gold-300">
-                                    {home.units.accent}
-                                </em>
-                            </h2>
-                            {home.units.text && (
-                                <p className="mt-4 text-silver-300">
-                                    {home.units.text}
-                                </p>
-                            )}
+                            <p className="absolute bottom-5 left-5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-neutral-900">
+                                Behind every service
+                            </p>
                         </div>
-                        <UnitGrid units={units} />
                     </div>
                 </section>
-            )}
 
-            <section className="relative overflow-hidden bg-neutral-50 py-20">
-                <FloatingShapes />
-                <div className="relative mx-auto grid max-w-7xl gap-10 px-4 md:px-8 lg:grid-cols-[2fr_3fr]">
-                    <div className="reveal">
-                        <p className="eyebrow">{home.join.eyebrow}</p>
-                        <h2 className="mt-2 text-4xl leading-tight">
-                            {home.join.title}{' '}
-                            <em className="font-medium text-primary-700">
-                                {home.join.accent}
-                            </em>
-                        </h2>
-                        <p className="mt-4 text-neutral-600">
-                            {home.join.text}
-                        </p>
-
-                        {serviceTimes.length > 0 && (
-                            <div className="mt-8 rounded-2xl bg-charcoal-900 p-6 text-white">
-                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
-                                    Service times
+                <section
+                    aria-label="Scripture"
+                    className="border-y border-line bg-sand py-5"
+                >
+                    <div
+                        className={`${CONTAINER} flex flex-wrap items-center justify-center gap-4 text-center md:gap-8`}
+                    >
+                        {verses.map((verse, index) => (
+                            <div
+                                key={verse.reference}
+                                className="flex items-center gap-4 md:gap-8"
+                            >
+                                {index > 0 && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="hidden h-2 w-2 rotate-45 bg-gold-500 md:inline-block"
+                                    />
+                                )}
+                                <p className="font-serif text-lg font-semibold italic text-neutral-900">
+                                    “{verse.text}”{' '}
+                                    <span className="ml-2 whitespace-nowrap font-mono text-xs font-normal not-italic uppercase text-primary-700">
+                                        {verse.reference}
+                                    </span>
                                 </p>
-                                <ul className="mt-4 space-y-3 text-sm">
-                                    {serviceTimes.map((service) => (
-                                        <li
-                                            key={service.key}
-                                            className="flex justify-between gap-4 border-b border-white/10 pb-3 last:border-0 last:pb-0"
-                                        >
-                                            <span>{service.title}</span>
-                                            <span className="shrink-0 text-silver-300">
-                                                {service.day}, {service.time}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
                             </div>
-                        )}
+                        ))}
                     </div>
+                </section>
 
-                    <ol className="space-y-5">
+                {singleDepartment && units.length > 0 && (
+                    <section className={CONTAINER}>
+                        <div
+                            className="relative isolate flex flex-col gap-8 overflow-hidden rounded-3xl border border-obsidian-700 bg-obsidian-900 p-8 text-white md:p-12"
+                            style={
+                                home.units.image
+                                    ? undefined
+                                    : {
+                                          backgroundColor:
+                                              home.units.overlay_color,
+                                      }
+                            }
+                        >
+                            {home.units.image && (
+                                <>
+                                    <img
+                                        src={home.units.image}
+                                        alt=""
+                                        loading="lazy"
+                                        className="absolute inset-0 -z-10 h-full w-full object-cover"
+                                    />
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute inset-0 -z-10"
+                                        style={{
+                                            backgroundColor:
+                                                home.units.overlay_color,
+                                            opacity:
+                                                home.units.overlay_opacity /
+                                                100,
+                                        }}
+                                    />
+                                </>
+                            )}
+                            <div className="flex flex-wrap items-end justify-between gap-6">
+                                <div className="reveal flex max-w-2xl flex-col gap-3">
+                                    {home.units.eyebrow && (
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">
+                                            {home.units.eyebrow}
+                                        </p>
+                                    )}
+                                    <h2 className="text-[1.75rem] font-bold leading-tight md:text-[2.75rem] md:leading-[1.15]">
+                                        {home.units.title}{' '}
+                                        <em className="text-gold-300">
+                                            {home.units.accent}
+                                        </em>
+                                    </h2>
+                                    {home.units.text && (
+                                        <p className="text-sm leading-relaxed text-white/75">
+                                            {home.units.text}
+                                        </p>
+                                    )}
+                                </div>
+                                <p className="reveal flex items-baseline gap-2 rounded-[1.25rem] border border-obsidian-700 bg-obsidian-800 px-5 py-3">
+                                    <span className="font-serif text-[1.75rem] font-semibold tabular-nums text-gold-300">
+                                        {units.length}
+                                    </span>
+                                    <span className="text-xs text-white/75">
+                                        units, one team
+                                    </span>
+                                </p>
+                            </div>
+                            <UnitGrid units={units} />
+                        </div>
+                    </section>
+                )}
+
+                <section className={CONTAINER}>
+                    <SectionHeading
+                        eyebrow={home.join.eyebrow}
+                        title={home.join.title}
+                        accent={home.join.accent}
+                        text={home.join.text}
+                    />
+
+                    <ol className="grid items-stretch gap-6 md:grid-cols-3">
                         {home.join.steps.map((step, index) => (
                             <li
                                 key={index}
-                                className="reveal group card flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 sm:flex-row"
+                                className="reveal group relative flex flex-col rounded-3xl border border-line bg-white p-3 transition duration-300 hover:-translate-y-1 hover:border-primary-700/40 hover:shadow-[0_20px_40px_rgb(var(--primary-900)/0.1)]"
                             >
-                                <div className="relative h-44 shrink-0 overflow-hidden bg-charcoal-900 sm:h-auto sm:w-2/5">
+                                <div className="relative aspect-[3/2] overflow-hidden rounded-[1.25rem] bg-obsidian-900">
                                     <img
                                         src={step.image}
                                         alt=""
                                         loading="lazy"
-                                        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                                     />
-                                    <span className="absolute bottom-2 left-4 font-serif text-5xl italic text-white drop-shadow">
-                                        0{index + 1}
-                                    </span>
                                 </div>
-                                <div className="p-6">
-                                    <h3 className="text-xl">{step.title}</h3>
-                                    <p className="mt-2 text-sm text-neutral-600">
+                                <span className="relative z-10 -mt-7 ml-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary-700 font-serif text-xl font-bold text-white ring-4 ring-white transition-colors duration-300 group-hover:bg-gold-500 group-hover:text-obsidian-900">
+                                    <span className="sr-only">Step </span>
+                                    {index + 1}
+                                </span>
+                                <div className="flex flex-1 flex-col gap-2 px-3 pb-4 pt-3">
+                                    <h3 className="text-[1.375rem] font-semibold leading-snug text-neutral-900">
+                                        {step.title}
+                                    </h3>
+                                    <p className="text-sm leading-relaxed text-cocoa">
                                         {step.text}
                                     </p>
                                 </div>
+                                {index < home.join.steps.length - 1 && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -right-[1.15rem] top-1/3 z-10 hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-cream text-primary-700 md:flex"
+                                    >
+                                        <ArrowRight
+                                            size={16}
+                                            strokeWidth={1.75}
+                                        />
+                                    </span>
+                                )}
                             </li>
                         ))}
                     </ol>
-                </div>
-            </section>
 
-            {bestMember && <BestMemberSpotlight winner={bestMember} />}
-
-            {!singleDepartment && (
-                <section className="mx-auto max-w-7xl px-4 py-20 md:px-8">
-                    <SectionHeading
-                        eyebrow="Serve with us"
-                        title="Our"
-                        accent="Departments"
-                        action={
-                            <ArrowLink
-                                href={route('departments')}
-                                label="All departments"
-                            />
-                        }
-                    />
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {departments.map((department) => (
-                            <DepartmentCard
-                                key={department.id}
-                                department={department}
-                            />
-                        ))}
-                    </div>
+                    {serviceTimes.length > 0 && (
+                        <ServiceTimes
+                            services={serviceTimes}
+                            nextTitle={nextService?.title ?? null}
+                        />
+                    )}
                 </section>
-            )}
 
-            <section className="bg-neutral-50 py-20">
-                <div className="mx-auto max-w-7xl px-4 md:px-8">
+                {bestMember && <BestMemberSpotlight winner={bestMember} />}
+
+                {!singleDepartment && (
+                    <section className={CONTAINER}>
+                        <SectionHeading
+                            eyebrow="Serve with us"
+                            title="Our"
+                            accent="Departments"
+                            action={
+                                <ArrowLink
+                                    href={route('departments')}
+                                    label="All departments"
+                                    tone="dark"
+                                />
+                            }
+                        />
+                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {departments.map((department) => (
+                                <DepartmentCard
+                                    key={department.id}
+                                    department={department}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <section className={CONTAINER}>
                     <SectionHeading
-                        eyebrow="What's happening"
                         title="News and"
                         accent="Events"
                         action={
-                            <ArrowLink href={route('news')} label="See all" />
+                            <ArrowLink
+                                href={route('news')}
+                                label="See all"
+                                tone="dark"
+                            />
                         }
                     />
                     {posts.length === 0 ? (
@@ -442,14 +607,31 @@ export default function Welcome({
                             message="News and events will appear here soon."
                         />
                     ) : (
-                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {posts.map((post) => (
-                                <PostCard key={post.id} post={post} />
-                            ))}
-                        </div>
+                        <PostShowcase posts={posts} />
                     )}
-                </div>
-            </section>
+                </section>
+
+                <section className={CONTAINER}>
+                    <div className="reveal flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-primary-700 p-8 text-white md:p-10">
+                        <div className="flex max-w-2xl flex-col gap-2">
+                            <p className="font-mono text-xs uppercase text-gold-50">
+                                1 Peter 4:10
+                            </p>
+                            <h2 className="text-[1.75rem] font-bold leading-tight md:text-4xl">
+                                Every gift has a place in the{' '}
+                                <em className="text-gold-50">work</em>
+                            </h2>
+                            <p className="text-sm leading-relaxed text-white/90">
+                                “As every man hath received the gift, even so
+                                minister the same one to another.”
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3">
+                            {accountActions('white')}
+                        </div>
+                    </div>
+                </section>
+            </div>
         </PublicLayout>
     );
 }

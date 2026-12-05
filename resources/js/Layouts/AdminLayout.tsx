@@ -4,6 +4,7 @@ import Dropdown from '@/Components/Dropdown';
 import InstallPrompt from '@/Components/InstallPrompt';
 import ReceiptPrompt from '@/Components/ReceiptPrompt';
 import Logo from '@/Components/Logo';
+import NotificationBell from '@/Components/NotificationBell';
 import {
     HOP,
     NavItem,
@@ -25,7 +26,6 @@ import { PageProps } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     BarChart3,
-    Bell,
     Building2,
     CalendarClock,
     ChevronsLeft,
@@ -443,13 +443,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                     <div className="ml-auto flex min-w-0 items-center gap-3">
                         <MemberSearch />
                         <DepartmentSwitcher />
-                        <button
-                            type="button"
-                            aria-label="Notifications"
-                            className="rounded-lg p-2 text-neutral-600 transition hover:text-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
-                        >
-                            <Bell size={20} strokeWidth={1.75} />
-                        </button>
+                        <NotificationBell />
                         <Dropdown>
                             <Dropdown.Trigger>
                                 <button
