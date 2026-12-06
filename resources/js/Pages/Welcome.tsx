@@ -241,10 +241,20 @@ export default function Welcome({
             </>
         );
 
+    const firstSlideSrcSet = photoSrcSet(home.slides[0].image);
+
     return (
         <PublicLayout>
             <Head title="Serving with Excellence">
-                <link rel="preload" as="image" href={home.slides[0].image} />
+                <link
+                    rel="preload"
+                    as="image"
+                    href={home.slides[0].image}
+                    {...(firstSlideSrcSet && {
+                        imageSrcSet: firstSlideSrcSet,
+                        imageSizes: '100vw',
+                    })}
+                />
             </Head>
 
             <div className="flex flex-col gap-16 pt-6">

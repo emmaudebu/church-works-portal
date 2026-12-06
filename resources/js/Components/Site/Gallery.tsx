@@ -1,3 +1,4 @@
+import { photoSrcSet } from '@/lib/photos';
 import { GalleryImage } from '@/types';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
@@ -77,6 +78,8 @@ export default function Gallery({
                         >
                             <img
                                 src={image.url}
+                                srcSet={photoSrcSet(image.url)}
+                                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
                                 alt={image.caption ?? ''}
                                 loading="lazy"
                                 className="w-full transition duration-500 group-hover:scale-105"

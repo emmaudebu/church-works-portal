@@ -6,6 +6,7 @@ use App\Models\Media;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\MediaLibrary;
+use App\Support\PostImage;
 use App\Support\Settings;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
@@ -25,13 +26,17 @@ beforeEach(function () {
 });
 
 /**
- * A picture already in the library, with its file on the public disk.
+ * A picture already in the library, with its file and its copy for phones
+ * on the public disk.
  */
 function libraryPicture(string $name = 'stage.jpg'): Media
 {
     $file = UploadedFile::fake()->image($name, 1200, 800);
+    $path = $file->store('posts', 'public');
 
-    return MediaLibrary::register($file->store('posts', 'public'), $file);
+    PostImage::storePhoneCopy($path);
+
+    return MediaLibrary::register($path, $file);
 }
 
 /**
@@ -131,6 +136,27 @@ test('pictures can be uploaded straight into the library', function () {
     expect(Media::pluck('name')->sort()->values()->all())->toBe(['a.jpg', 'b.png']);
 });
 
+test('an uploaded picture gets a copy 800 pixels wide for phones', function () {
+    $this->actingAs($this->head)->post(route('admin.media.store'), [
+        'images' => [UploadedFile::fake()->image('wide.jpg', 2400, 1600)],
+    ])->assertSessionHasNoErrors();
+
+    $copy = PostImage::phonePath(Media::sole()->path);
+
+    Storage::disk('public')->assertExists($copy);
+    expect(getimagesize(Storage::disk('public')->path($copy))[0])->toBe(800);
+});
+
+test('pictures uploaded before phone copies existed get theirs from a command', function () {
+    $file = UploadedFile::fake()->image('old.jpg');
+    $picture = MediaLibrary::register($file->store('posts', 'public'), $file);
+
+    $this->artisan('media:phone-copies')->expectsOutput('1 phone copies made.')->assertSuccessful();
+    $this->artisan('media:phone-copies')->expectsOutput('0 phone copies made.');
+
+    Storage::disk('public')->assertExists(PostImage::phonePath($picture->path));
+});
+
 test('a picture in use shows where and can not be deleted', function () {
     $picture = libraryPicture();
     $this->technical->update(['image' => $picture->path]);
@@ -144,13 +170,13 @@ test('a picture in use shows where and can not be deleted', function () {
     Storage::disk('public')->assertExists($picture->path);
 });
 
-test('an unused picture can be deleted with its file', function () {
+test('an unused picture can be deleted with its file and its copy for phones', function () {
     $picture = libraryPicture();
 
     $this->actingAs($this->head)->delete(route('admin.media.destroy', $picture))->assertRedirect()->assertSessionHasNoErrors();
 
     expect(Media::find($picture->id))->toBeNull();
-    Storage::disk('public')->assertMissing($picture->path);
+    Storage::disk('public')->assertMissing([$picture->path, PostImage::phonePath($picture->path)]);
 });
 
 test('removing a gallery picture deletes it unless another section shows it', function () {
@@ -163,7 +189,7 @@ test('removing a gallery picture deletes it unless another section shows it', fu
         $this->actingAs($this->head)->delete(route('admin.gallery.destroy', $image))->assertRedirect();
     }
 
-    Storage::disk('public')->assertMissing($alone->path);
+    Storage::disk('public')->assertMissing([$alone->path, PostImage::phonePath($alone->path)]);
     Storage::disk('public')->assertExists($shared->path);
     expect(Media::pluck('id')->all())->toBe([$shared->id]);
 });
@@ -211,7 +237,7 @@ test('unused pictures and gallery photos are deleted after three months, section
 
     expect(Media::pluck('id')->sort()->values()->all())->toBe([$onPage->id, $galleryAndPage->id])
         ->and(DepartmentImage::count())->toBe(0);
-    Storage::disk('public')->assertMissing($unused->path);
+    Storage::disk('public')->assertMissing([$unused->path, PostImage::phonePath($unused->path)]);
     Storage::disk('public')->assertMissing($inGallery->path);
     Storage::disk('public')->assertExists($galleryAndPage->path);
 
@@ -245,6 +271,7 @@ test('a picture used again before its time is up is kept', function () {
 
 test('pictures already on the site are brought into the library', function () {
     $post = UploadedFile::fake()->image('old.jpg')->store('posts', 'public');
+    PostImage::storePhoneCopy($post);
     $gallery = UploadedFile::fake()->image('service.jpg')->store('gallery', 'public');
     UploadedFile::fake()->image('logo.png')->store('branding', 'public');
 
