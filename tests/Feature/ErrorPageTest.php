@@ -11,7 +11,7 @@ test('an unknown address shows the friendly 404 page with the church logo', func
         ->assertInertia(fn (Assert $page) => $page
             ->component('Error')
             ->where('status', 404)
-            ->where('branding.logo_dark_url', '/images/logo-dark.png'));
+            ->where('branding.logo_dark_url', '/images/logo-dark.webp'));
 });
 
 test('a missing record shows the friendly 404 page too', function () {

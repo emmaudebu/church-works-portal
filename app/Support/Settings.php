@@ -55,6 +55,15 @@ class Settings
     public const VERSE_POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right', 'random'];
 
     /**
+     * The dark logo is shown on every page, so it is a small WebP. The light
+     * one stays a PNG because emails carry it.
+     */
+    public const DEFAULT_LOGOS = [
+        'light' => '/images/logo-light.png',
+        'dark' => '/images/logo-dark.webp',
+    ];
+
+    /**
      * King James Version, which is free to reuse.
      */
     public const DEFAULT_VERSE_TOAST = [
@@ -241,7 +250,7 @@ class Settings
     {
         $path = self::get("logo_{$variant}");
 
-        return $path ? Storage::disk('public')->url($path) : "/images/logo-{$variant}.png";
+        return $path ? Storage::disk('public')->url($path) : self::DEFAULT_LOGOS[$variant];
     }
 
     /**

@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '@/lib/motion';
+import { photoSrcSet } from '@/lib/photos';
 import { PageProps } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
@@ -100,6 +101,12 @@ export default function HeroBackdrop({
                 {images.map((image, index) => {
                     const current = index === shown.current;
                     const previous = index === shown.previous && !current;
+                    const next = index === (shown.current + 1) % images.length;
+
+                    // Fetch a picture only when it is on screen or comes next.
+                    if (!current && !previous && !next) {
+                        return null;
+                    }
 
                     return (
                         <div
@@ -114,6 +121,8 @@ export default function HeroBackdrop({
                         >
                             <img
                                 src={image}
+                                srcSet={photoSrcSet(image)}
+                                sizes="100vw"
                                 alt=""
                                 className="hero-drift h-full w-full origin-top object-cover object-[50%_22%]"
                             />

@@ -1,5 +1,6 @@
 import Badge from '@/Components/Badge';
 import DepartmentIcon from '@/Components/DepartmentIcon';
+import { photoSrcSet } from '@/lib/photos';
 import { Department } from '@/types';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
@@ -19,6 +20,8 @@ export default function DepartmentCard({
             <span className="relative block aspect-[16/10] overflow-hidden bg-charcoal-900">
                 <img
                     src={department.image_url}
+                    srcSet={photoSrcSet(department.image_url)}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     alt=""
                     loading="lazy"
                     className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${

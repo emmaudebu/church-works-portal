@@ -18,6 +18,7 @@ import {
 } from '@/Components/Sidebar';
 import VerseToast from '@/Components/Site/VerseToast';
 import Toast from '@/Components/Toast';
+import { prefetchOnIntent } from '@/lib/prefetch';
 import { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -211,6 +212,7 @@ export default function MemberLayout({
                             <li key={tab.route} className="flex justify-center">
                                 <Link
                                     href={route(tab.route)}
+                                    {...prefetchOnIntent(route(tab.route))}
                                     aria-current={active ? 'page' : undefined}
                                     className={`group relative flex flex-col items-center gap-0.5 rounded-xl px-1 pb-2 pt-1.5 text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 ${
                                         active

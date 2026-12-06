@@ -1,4 +1,5 @@
 import Avatar from '@/Components/Avatar';
+import { prefetchOnIntent } from '@/lib/prefetch';
 import { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { LucideIcon } from 'lucide-react';
@@ -99,16 +100,27 @@ export function SidebarLink({
 }) {
     const active = route().current(item.route);
     const Icon = item.icon;
+    const href = route(item.route, item.params);
+    const intent = prefetchOnIntent(href);
 
     return (
         <Link
-            href={route(item.route, item.params)}
+            href={href}
             aria-current={active ? 'page' : undefined}
             aria-label={collapsed ? item.label : undefined}
             style={entering ? { animationDelay: `${index * 45}ms` } : undefined}
-            onMouseEnter={(e) => collapsed && onTip(tipFor(e.currentTarget, item.label))}
+            onMouseEnter={(e) => {
+                intent.onMouseEnter();
+                if (collapsed) {
+                    onTip(tipFor(e.currentTarget, item.label));
+                }
+            }}
+            onTouchStart={intent.onTouchStart}
             onFocus={(e) => collapsed && onTip(tipFor(e.currentTarget, item.label))}
-            onMouseLeave={() => onTip(null)}
+            onMouseLeave={() => {
+                intent.onMouseLeave();
+                onTip(null);
+            }}
             onBlur={() => onTip(null)}
             className={`group relative flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm font-medium transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 ${
                 entering ? 'motion-safe:animate-nav-in' : ''

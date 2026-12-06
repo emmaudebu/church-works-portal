@@ -69,7 +69,7 @@ test('a logo upload replaces the old file and can be reset', function () {
 
     $this->actingAs($this->superAdmin)->post(route('admin.settings.branding'), ['church_name' => 'Church', 'reset_logos' => true]);
 
-    expect(Settings::logoUrl('dark'))->toBe('/images/logo-dark.png');
+    expect(Settings::logoUrl('dark'))->toBe('/images/logo-dark.webp');
 });
 
 test('saving without choosing a logo keeps the current one', function () {
