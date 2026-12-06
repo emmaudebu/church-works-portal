@@ -148,10 +148,10 @@ export default function Department({
             <Head title={department.name} />
 
             <section className="px-3 md:px-4">
-                <div className="relative isolate mx-auto flex min-h-[calc(100svh-5.5rem)] max-w-[90rem] flex-col overflow-hidden rounded-[2rem] bg-charcoal-900 text-white lg:min-h-[40rem]">
+                <div className="relative isolate mx-auto flex min-h-[28rem] max-w-[90rem] flex-col overflow-hidden rounded-[2rem] bg-charcoal-900 text-white md:min-h-[calc(100svh-5.5rem)] lg:min-h-[40rem]">
                     <HeroBackdrop images={heroImages} active={heroIndex} />
 
-                    <div className="mx-auto grid w-full max-w-7xl flex-1 items-end gap-10 px-6 pb-10 pt-24 md:px-12 lg:grid-cols-[1fr_22rem] lg:pt-32">
+                    <div className="mx-auto grid w-full max-w-7xl flex-1 items-end gap-6 px-5 pb-8 pt-14 md:gap-10 md:px-12 md:pb-10 md:pt-24 lg:grid-cols-[1fr_22rem] lg:pt-32">
                         <div>
                             <p className="inline-flex animate-fade-up items-center gap-2.5 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300 backdrop-blur-md">
                                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gold-500 text-neutral-900">
@@ -162,19 +162,19 @@ export default function Department({
                                 </span>
                                 {department.description ?? 'Department'}
                             </p>
-                            <h1 className="mt-6 max-w-3xl text-5xl font-medium leading-[1.02] sm:text-6xl md:text-7xl xl:text-8xl">
+                            <h1 className="mt-4 max-w-3xl text-[2.25rem] font-medium leading-[1.02] sm:text-6xl md:mt-6 md:text-7xl xl:text-8xl">
                                 <RiseText text={department.name} delay={150} />
                             </h1>
                             {department.about && (
                                 <p
-                                    className="mt-6 line-clamp-3 max-w-xl animate-fade-up text-lg text-white/80 md:text-xl"
+                                    className="mt-4 line-clamp-3 max-w-xl animate-fade-up text-[0.9375rem] text-white/80 md:mt-6 md:text-xl"
                                     style={{ animationDelay: '450ms' }}
                                 >
                                     {department.about}
                                 </p>
                             )}
                             <div
-                                className="mt-9 flex animate-fade-up flex-wrap items-center gap-3"
+                                className="mt-6 flex animate-fade-up flex-wrap items-center gap-3 md:mt-9"
                                 style={{ animationDelay: '600ms' }}
                             >
                                 {active ? (
@@ -199,7 +199,7 @@ export default function Department({
 
                         {active && (
                             <aside
-                                className="animate-fade-up rounded-[1.75rem] border border-white/15 bg-white/10 p-5 backdrop-blur-xl"
+                                className="animate-fade-up rounded-[1.75rem] border border-white/15 bg-white/10 p-4 backdrop-blur-xl md:p-5"
                                 style={{ animationDelay: '500ms' }}
                             >
                                 <p className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
@@ -227,7 +227,7 @@ export default function Department({
                                                 />
                                                 {stat.label}
                                             </dt>
-                                            <dd className="mt-1 font-serif text-3xl tabular-nums">
+                                            <dd className="mt-1 font-serif text-2xl tabular-nums md:text-3xl">
                                                 <CountUp value={stat.value} />
                                             </dd>
                                         </div>

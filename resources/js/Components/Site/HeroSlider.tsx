@@ -16,8 +16,17 @@ const HEIGHTS: Record<HeroSettings['height'], string> = {
 
 /** The sizes set in the admin are for wide screens; smaller screens scale them down. */
 const TITLE_SIZE =
-    'clamp(2.25rem, 4vw + var(--hero-title) * 0.35, var(--hero-title))';
-const TEXT_SIZE = 'clamp(1rem, 2vw + var(--hero-text) * 0.5, var(--hero-text))';
+    'clamp(1.875rem, 6vw + var(--hero-title) * 0.12, var(--hero-title))';
+const TEXT_SIZE =
+    'clamp(0.9375rem, 1.2vw + var(--hero-text) * 0.55, var(--hero-text))';
+
+const labelClass =
+    'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-wider text-white shadow-[0_4px_16px_rgb(0_0_0/0.2)] backdrop-blur-md [text-shadow:none] md:px-3.5 md:py-1.5 md:text-xs';
+const titleClass = 'text-balance font-bold leading-[1.08] text-white';
+const textClass =
+    'max-w-prose text-pretty leading-relaxed text-white/80';
+const wordsClass =
+    'flex flex-col items-start gap-3 [grid-area:1/1] md:gap-5';
 
 const controlClass =
     'flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300';
@@ -81,43 +90,71 @@ export default function HeroSlider({
             />
 
             <div
-                className="grid min-h-[calc(100svh-12rem)] flex-1 items-end gap-8 p-6 pb-12 pt-20 md:p-12 md:pb-20 lg:min-h-0 lg:grid-cols-2 lg:p-16 lg:pb-28"
+                className="grid flex-1 items-end gap-6 px-5 pb-10 pt-10 md:min-h-[calc(100svh-12rem)] md:gap-8 md:p-12 md:pb-20 lg:min-h-0 lg:grid-cols-2 lg:p-16 lg:pb-28"
             >
                 <div
                     aria-live={paused ? 'polite' : 'off'}
-                    className="flex flex-col items-start gap-5 [text-shadow:0_2px_16px_rgb(0_0_0/0.55)]"
+                    className="flex flex-col items-start gap-3 [text-shadow:0_2px_16px_rgb(0_0_0/0.55)] md:gap-5"
                 >
-                    <div
-                        key={active}
-                        className="flex flex-col items-start gap-5 [text-shadow:0_2px_16px_rgb(0_0_0/0.55)]"
-                    >
-                        <p className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-white shadow-[0_4px_16px_rgb(0_0_0/0.2)] backdrop-blur-md [text-shadow:none]">
-                            <span className="h-2 w-2 rounded-full bg-gold-300" />
-                            {slide.label}
-                        </p>
-                        <h1
-                            className="text-balance font-bold leading-[1.08] text-white"
-                            style={{ fontSize: TITLE_SIZE }}
-                        >
-                            <RiseText text={slide.title} delay={150} />{' '}
-                            <RiseText
-                                text={slide.accent}
-                                delay={150 + slide.title.split(' ').length * 70}
-                                className="italic text-gold-300"
-                            />
-                        </h1>
-                        <p
-                            className="max-w-prose animate-fade-up text-pretty leading-relaxed text-white/80"
-                            style={{
-                                animationDelay: '550ms',
-                                fontSize: TEXT_SIZE,
-                            }}
-                        >
-                            {slide.text}
-                        </p>
+                    {/* Every slide's words take the same room, so the hero keeps one height as they change. */}
+                    <div className="grid w-full items-end">
+                        {slides.map(
+                            (item, index) =>
+                                index !== active && (
+                                    <div
+                                        key={item.id}
+                                        aria-hidden="true"
+                                        className={`invisible ${wordsClass}`}
+                                    >
+                                        <p className={labelClass}>
+                                            <span className="h-2 w-2" />
+                                            {item.label}
+                                        </p>
+                                        <p
+                                            className={titleClass}
+                                            style={{ fontSize: TITLE_SIZE }}
+                                        >
+                                            <RiseText text={item.title} />{' '}
+                                            <RiseText text={item.accent} className="italic" />
+                                        </p>
+                                        <p
+                                            className={textClass}
+                                            style={{ fontSize: TEXT_SIZE }}
+                                        >
+                                            {item.text}
+                                        </p>
+                                    </div>
+                                ),
+                        )}
+                        <div key={active} className={wordsClass}>
+                            <p className={`animate-fade-up ${labelClass}`}>
+                                <span className="h-2 w-2 rounded-full bg-gold-300" />
+                                {slide.label}
+                            </p>
+                            <h1
+                                className={titleClass}
+                                style={{ fontSize: TITLE_SIZE }}
+                            >
+                                <RiseText text={slide.title} delay={150} />{' '}
+                                <RiseText
+                                    text={slide.accent}
+                                    delay={150 + slide.title.split(' ').length * 70}
+                                    className="italic text-gold-300"
+                                />
+                            </h1>
+                            <p
+                                className={`animate-fade-up ${textClass}`}
+                                style={{
+                                    animationDelay: '550ms',
+                                    fontSize: TEXT_SIZE,
+                                }}
+                            >
+                                {slide.text}
+                            </p>
+                        </div>
                     </div>
                     <div
-                        className="flex animate-fade-up flex-wrap gap-3 pt-2"
+                        className="flex animate-fade-up flex-wrap gap-3 pt-1 md:pt-2"
                         style={{ animationDelay: '700ms' }}
                     >
                         {actions}
@@ -125,13 +162,13 @@ export default function HeroSlider({
                 </div>
 
                 {aside && (
-                    <div className="-mb-6 md:-mb-8 lg:-mb-10 lg:w-[17rem] lg:justify-self-end">
+                    <div className="-mb-4 md:-mb-8 lg:-mb-10 lg:w-[17rem] lg:justify-self-end">
                         {aside}
                     </div>
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 bg-obsidian-900/35 px-6 py-4 backdrop-blur-xl md:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 bg-obsidian-900/35 px-5 py-3 backdrop-blur-xl md:px-8 md:py-4">
                 <ol className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5">
                     {slides.map((item, index) => {
                         const current = index === active;
