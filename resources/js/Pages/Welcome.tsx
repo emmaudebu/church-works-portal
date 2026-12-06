@@ -99,7 +99,7 @@ function ServiceTimes({
     nextTitle: string | null;
 }) {
     return (
-        <div className="reveal relative mt-6 grid items-center gap-8 overflow-hidden rounded-3xl border border-line bg-white p-6 md:p-8 lg:grid-cols-12">
+        <div className="reveal relative mt-6 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl border border-line bg-white p-6 md:p-8 lg:grid-cols-12">
             <Church
                 aria-hidden="true"
                 strokeWidth={0.75}
@@ -119,7 +119,7 @@ function ServiceTimes({
             </div>
 
             <ul
-                className={`relative grid gap-4 lg:col-span-7 ${services.length > 1 ? 'sm:grid-cols-2' : ''}`}
+                className={`relative grid grid-cols-1 gap-4 lg:col-span-7 ${services.length > 1 ? 'sm:grid-cols-2' : ''}`}
             >
                 {services.map((service) => {
                     const isNext = service.title === nextTitle;
@@ -152,12 +152,12 @@ function ServiceTimes({
                             <span className="min-w-0 flex-1">
                                 <span className="block">
                                     <span
-                                        className={`truncate text-sm font-semibold ${isNext ? 'pr-14 text-white' : 'text-neutral-900'}`}
+                                        className={`block truncate text-sm font-semibold ${isNext ? 'text-white' : 'text-neutral-900'}`}
                                     >
                                         {service.title}
                                     </span>
                                     {isNext && (
-                                        <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-gold-300 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-obsidian-900">
+                                        <span className="absolute -top-2.5 right-4 inline-flex items-center gap-1.5 rounded-full bg-gold-300 px-2 py-0.5 shadow-sm text-[0.625rem] font-semibold uppercase tracking-wider text-obsidian-900">
                                             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-700" />
                                             Next
                                         </span>
