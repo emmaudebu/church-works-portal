@@ -2,6 +2,7 @@ import EmptyState from '@/Components/EmptyState';
 import Gallery from '@/Components/Site/Gallery';
 import PageHero from '@/Components/Site/PageHero';
 import PublicLayout from '@/Layouts/PublicLayout';
+import { photoSrcSet } from '@/lib/photos';
 import { GalleryImage, GalleryOccasion } from '@/types';
 import {
     Disclosure,
@@ -74,6 +75,8 @@ function OccasionPanel({
                                         <img
                                             key={picture.id}
                                             src={picture.url}
+                                            srcSet={photoSrcSet(picture.url)}
+                                            sizes="44px"
                                             alt=""
                                             loading="lazy"
                                             className="h-11 w-11 rounded-full object-cover ring-2 ring-white"

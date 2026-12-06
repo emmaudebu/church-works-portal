@@ -11,7 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -100,7 +99,7 @@ class MediaController extends Controller
             ]);
         }
 
-        Storage::disk('public')->delete($media->path);
+        PostImage::delete($media->path);
         $media->delete();
 
         return back()->with('success', 'Picture deleted.');

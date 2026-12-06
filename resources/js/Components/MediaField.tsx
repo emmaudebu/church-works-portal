@@ -1,6 +1,7 @@
 import InputError from '@/Components/InputError';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
+import { photoSrcSet } from '@/lib/photos';
 import { Check, ImageOff, Images, Search, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -129,6 +130,8 @@ export function MediaLibraryDialog({
                                         >
                                             <img
                                                 src={item.url}
+                                                srcSet={photoSrcSet(item.url)}
+                                                sizes="10rem"
                                                 alt=""
                                                 loading="lazy"
                                                 className="h-full w-full object-cover"

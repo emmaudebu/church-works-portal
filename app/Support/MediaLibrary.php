@@ -173,7 +173,7 @@ class MediaLibrary
             return;
         }
 
-        Storage::disk('public')->delete($path);
+        PostImage::delete($path);
         Media::where('path', $path)->delete();
     }
 
@@ -214,7 +214,7 @@ class MediaLibrary
             }
 
             if ($media->unused_since->lte($cutoff)) {
-                Storage::disk('public')->delete($media->path);
+                PostImage::delete($media->path);
                 $media->delete();
                 $deleted++;
             }
@@ -249,7 +249,7 @@ class MediaLibrary
 
         collect(self::FOLDERS)
             ->flatMap(fn (string $folder) => $disk->files($folder))
-            ->filter(fn (string $path) => preg_match('/\.(jpe?g|png|webp)$/i', $path))
+            ->filter(fn (string $path) => preg_match('/\.(jpe?g|png|webp)$/i', $path) && ! PostImage::isPhoneCopy($path))
             ->each(fn (string $path) => self::register($path, uploadedBy: $uploaders->get($path)));
     }
 }

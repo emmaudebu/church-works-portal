@@ -1,3 +1,4 @@
+import { photoSrcSet } from '@/lib/photos';
 import { SitePopupData } from '@/types';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { X } from 'lucide-react';
@@ -102,6 +103,8 @@ export default function SitePopup({
     const image = (
         <img
             src={popup.image_url}
+            srcSet={photoSrcSet(popup.image_url)}
+            sizes="(min-width: 56rem) 56rem, 100vw"
             alt={popup.alt}
             className="mx-auto max-h-[85vh] w-auto max-w-full object-contain drop-shadow-2xl"
         />

@@ -7,6 +7,7 @@ import Modal from '@/Components/Modal';
 import Pagination, { PageLink } from '@/Components/Pagination';
 import SecondaryButton from '@/Components/SecondaryButton';
 import AdminLayout from '@/Layouts/AdminLayout';
+import { photoSrcSet } from '@/lib/photos';
 import { Head, router, usePage } from '@inertiajs/react';
 import { Check, Copy, Images, Search, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -332,6 +333,8 @@ export default function Media({
                                 <span className="block aspect-square overflow-hidden bg-neutral-50">
                                     <img
                                         src={item.url}
+                                        srcSet={photoSrcSet(item.url)}
+                                        sizes="(min-width: 1024px) 20vw, 50vw"
                                         alt=""
                                         loading="lazy"
                                         className="h-full w-full object-cover transition group-hover:scale-105"

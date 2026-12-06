@@ -1,4 +1,5 @@
 import PostCard, { POST_TYPE_LABELS } from '@/Components/PostCard';
+import { photoSrcSet } from '@/lib/photos';
 import { PostCard as PostCardData } from '@/types';
 import { Link } from '@inertiajs/react';
 
@@ -11,6 +12,8 @@ function PostRow({ post }: { post: PostCardData }) {
         >
             <img
                 src={post.image_url}
+                srcSet={photoSrcSet(post.image_url)}
+                sizes="7rem"
                 alt=""
                 loading="lazy"
                 className="h-24 w-24 shrink-0 rounded-[1.25rem] bg-obsidian-900 object-cover sm:h-28 sm:w-28"
