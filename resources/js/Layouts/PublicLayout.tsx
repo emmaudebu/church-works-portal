@@ -274,7 +274,7 @@ export default function PublicLayout({
             {verseToast && <VerseToast toast={verseToast} />}
             <InstallPrompt />
 
-            <main key={url} className="flex-1 animate-page-in">
+            <main key={url} className="flex-1 animate-page-enter">
                 {children}
             </main>
 

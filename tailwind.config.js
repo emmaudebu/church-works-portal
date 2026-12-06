@@ -87,6 +87,10 @@ export default {
                     from: { opacity: 0 },
                     to: { opacity: 1 },
                 },
+                'page-enter': {
+                    from: { opacity: 0, transform: 'translateY(10px)' },
+                    to: { opacity: 1, transform: 'none' },
+                },
                 'word-in': {
                     from: { opacity: 0, transform: 'translateY(14px)', filter: 'blur(6px)' },
                     to: { opacity: 1, transform: 'none', filter: 'blur(0)' },
@@ -195,6 +199,7 @@ export default {
                 'ken-burns': 'ken-burns 12s ease-out forwards',
                 'fade-up': 'fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both',
                 'page-in': 'page-in 0.45s ease-out both',
+                'page-enter': 'page-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both',
                 'popup-fade': 'page-in 0.6s ease-out both',
                 'word-in': 'word-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
                 'border-spin': 'border-spin 5s linear infinite',
