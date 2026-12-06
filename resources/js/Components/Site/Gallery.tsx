@@ -62,19 +62,16 @@ export default function Gallery({
 
     return (
         <>
-            <ul className="columns-2 gap-4 md:columns-3 lg:columns-4">
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {images.map((image, index) => (
-                    <li
-                        key={image.id}
-                        className={`${reveal ? 'reveal ' : ''}mb-4 break-inside-avoid`}
-                    >
+                    <li key={image.id} className={reveal ? 'reveal' : undefined}>
                         <button
                             type="button"
                             onClick={() => setOpen(index)}
                             aria-label={
                                 image.caption ?? `Open picture ${index + 1}`
                             }
-                            className="group block w-full overflow-hidden rounded-2xl shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+                            className="group block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100 shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
                         >
                             <img
                                 src={image.url}
@@ -82,7 +79,7 @@ export default function Gallery({
                                 sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
                                 alt={image.caption ?? ''}
                                 loading="lazy"
-                                className="w-full transition duration-500 group-hover:scale-105"
+                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                         </button>
                     </li>
