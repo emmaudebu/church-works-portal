@@ -90,7 +90,7 @@ export default function HeroSlider({
             />
 
             <div
-                className="grid flex-1 items-end gap-6 px-5 pb-10 pt-10 md:min-h-[calc(100svh-12rem)] md:gap-8 md:p-12 md:pb-20 lg:min-h-0 lg:grid-cols-2 lg:p-16 lg:pb-28"
+                className="grid min-h-[28rem] flex-1 items-end gap-6 px-5 pb-10 pt-10 md:min-h-[calc(100svh-12rem)] md:gap-8 md:p-12 md:pb-20 lg:min-h-0 lg:grid-cols-2 lg:p-16 lg:pb-28"
             >
                 <div
                     aria-live={paused ? 'polite' : 'off'}
@@ -162,7 +162,7 @@ export default function HeroSlider({
                 </div>
 
                 {aside && (
-                    <div className="-mb-4 md:-mb-8 lg:-mb-10 lg:w-[17rem] lg:justify-self-end">
+                    <div className="hidden md:-mb-8 md:block lg:-mb-10 lg:w-[17rem] lg:justify-self-end">
                         {aside}
                     </div>
                 )}
