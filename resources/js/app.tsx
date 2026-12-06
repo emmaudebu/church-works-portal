@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import OfflineBanner from './Components/OfflineBanner';
 import { smoothScrollAnchorLinks } from './lib/anchors';
 import { listenForInstallPrompt } from './lib/install';
+import { forgetPrefetchedPagesAfterChanges } from './lib/prefetch';
 
 const appName =
     document.querySelector<HTMLMetaElement>('meta[name="app-name"]')?.content ??
@@ -13,6 +14,7 @@ const appName =
 
 listenForInstallPrompt();
 smoothScrollAnchorLinks();
+forgetPrefetchedPagesAfterChanges();
 
 // The offline banner already explains this, so stay on the current page quietly.
 router.on('exception', (event) => {

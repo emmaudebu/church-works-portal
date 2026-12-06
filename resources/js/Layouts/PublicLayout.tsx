@@ -15,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import { useScrollFrame, useScrollReveal } from '@/lib/motion';
+import { prefetchOnIntent } from '@/lib/prefetch';
 import { PropsWithChildren, ReactNode, useRef, useState } from 'react';
 
 const RAISED_HEADER_AFTER = 8;
@@ -127,6 +128,7 @@ export default function PublicLayout({
                                 <Link
                                     key={link.label}
                                     href={link.href}
+                                    {...prefetchOnIntent(link.href)}
                                     aria-current={current ? 'page' : undefined}
                                     className={`rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 ${
                                         current
@@ -238,6 +240,7 @@ export default function PublicLayout({
                                 <Link
                                     key={link.label}
                                     href={link.href}
+                                    {...prefetchOnIntent(link.href)}
                                     aria-current={current ? 'page' : undefined}
                                     style={{
                                         animationDelay: `${index * 40}ms`,

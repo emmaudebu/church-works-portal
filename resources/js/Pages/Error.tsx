@@ -113,7 +113,7 @@ export default function Error({ status }: { status: number }) {
                                 key={index}
                                 src={
                                     branding?.logo_dark_url ??
-                                    '/images/logo-dark.png'
+                                    '/images/logo-dark.webp'
                                 }
                                 alt=""
                                 className="h-28 w-auto animate-float drop-shadow-[0_0_30px_rgb(var(--gold-500)/0.6)] md:h-44"

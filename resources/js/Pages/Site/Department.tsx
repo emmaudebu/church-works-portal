@@ -15,6 +15,7 @@ import RiseText from '@/Components/Site/RiseText';
 import SectionHeading from '@/Components/Site/SectionHeading';
 import { KNOWN_UNITS } from '@/Components/Site/UnitGrid';
 import { prefersReducedMotion, useScrollSpy } from '@/lib/motion';
+import { photoSrcSet } from '@/lib/photos';
 import PublicLayout from '@/Layouts/PublicLayout';
 import {
     Department as DepartmentData,
@@ -341,6 +342,11 @@ export default function Department({
                                     department.about_image_url ??
                                     pictures[0].url
                                 }
+                                srcSet={photoSrcSet(
+                                    department.about_image_url ??
+                                        pictures[0].url,
+                                )}
+                                sizes="(min-width: 1024px) 40vw, 50vw"
                                 alt=""
                                 loading="lazy"
                                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -352,6 +358,11 @@ export default function Department({
                                     department.about_small_image_url ??
                                     pictures[1 % pictures.length].url
                                 }
+                                srcSet={photoSrcSet(
+                                    department.about_small_image_url ??
+                                        pictures[1 % pictures.length].url,
+                                )}
+                                sizes="(min-width: 1024px) 25vw, 50vw"
                                 alt=""
                                 loading="lazy"
                                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
