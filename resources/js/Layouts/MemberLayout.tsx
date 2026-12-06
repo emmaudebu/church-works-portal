@@ -193,7 +193,7 @@ export default function MemberLayout({
                 <InstallPrompt raised />
                 <ReceiptPrompt />
 
-                <main className={`mx-auto px-4 py-6 lg:px-8 ${width}`}>
+                <main className={`mx-auto animate-page-enter px-4 py-6 lg:px-8 ${width}`}>
                     {children}
                 </main>
             </div>

@@ -29,7 +29,7 @@ export default function Guest({ children }: PropsWithChildren) {
             </aside>
 
             <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10 lg:px-8">
-                <div className="w-full max-w-md animate-page-in">
+                <div className="w-full max-w-md animate-page-enter">
                     <Link
                         href={route('home')}
                         className="mb-6 flex w-fit items-center gap-2 rounded-lg text-sm font-medium text-neutral-600 transition hover:text-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"

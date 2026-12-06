@@ -480,7 +480,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                 <InstallPrompt />
                 <ReceiptPrompt />
 
-                <main className="flex-1 p-4 lg:p-8">{children}</main>
+                <main className="flex-1 animate-page-enter p-4 lg:p-8">{children}</main>
             </div>
         </div>
     );
