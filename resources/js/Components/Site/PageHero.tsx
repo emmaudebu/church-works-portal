@@ -22,14 +22,14 @@ export default function PageHero({
         <section className={compact ? '' : 'px-3 md:px-4'}>
             <div
                 className={`relative isolate mx-auto flex max-w-[90rem] flex-col overflow-hidden rounded-[2rem] bg-charcoal-900 text-white ${
-                    compact ? 'min-h-[16rem] md:min-h-[18rem]' : 'min-h-[26rem] md:min-h-[30rem]'
+                    compact ? 'min-h-[14rem] md:min-h-[18rem]' : 'min-h-[19rem] md:min-h-[30rem]'
                 }`}
             >
                 <HeroBackdrop images={[image]} />
 
                 <div
                     className={`mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end ${
-                        compact ? 'px-6 pb-8 pt-14 md:px-10' : 'px-6 pb-10 pt-20 md:px-12 md:pb-14'
+                        compact ? 'px-5 pb-7 pt-14 md:px-10 md:pb-8' : 'px-5 pb-8 pt-16 md:px-12 md:pb-14 md:pt-20'
                     }`}
                 >
                     {compact ? (
@@ -62,14 +62,14 @@ export default function PageHero({
                     <h1
                         className={`max-w-4xl font-medium leading-[1.05] ${
                             compact
-                                ? 'mt-4 text-4xl md:text-5xl'
-                                : 'mt-6 text-4xl md:text-6xl lg:text-7xl'
+                                ? 'mt-3 text-3xl md:mt-4 md:text-5xl'
+                                : 'mt-4 text-[2rem] md:mt-6 md:text-6xl lg:text-7xl'
                         }`}
                     >
                         <RiseText text={title} delay={120} />
                     </h1>
                     <div
-                        className="max-w-2xl animate-fade-up text-white/80"
+                        className="max-w-2xl animate-fade-up text-[0.9375rem] text-white/80 md:text-base"
                         style={{ animationDelay: '450ms' }}
                     >
                         {children}
@@ -78,7 +78,7 @@ export default function PageHero({
 
                 <span
                     aria-hidden="true"
-                    className="absolute right-6 top-6 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/10 text-gold-300 backdrop-blur-md md:right-10 md:top-10"
+                    className="absolute right-5 top-5 flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full border border-white/15 bg-white/10 text-gold-300 backdrop-blur-md md:right-10 md:top-10"
                 >
                     <Cross size={20} strokeWidth={1.5} />
                 </span>

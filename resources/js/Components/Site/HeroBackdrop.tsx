@@ -43,13 +43,34 @@ export default function HeroBackdrop({
     const layer = useRef<HTMLDivElement>(null);
     const [shown, setShown] = useState({ current: active, previous: active });
 
+    const wanted = images[active];
+
+    // Wipe to the next picture only once it is ready, so it never arrives half drawn.
     useEffect(() => {
-        setShown((state) =>
-            state.current === active
-                ? state
-                : { current: active, previous: state.current },
-        );
-    }, [active]);
+        let cancelled = false;
+        const picture = new Image();
+
+        picture.sizes = '100vw';
+        picture.srcset = photoSrcSet(wanted) ?? '';
+        picture.src = wanted;
+
+        picture
+            .decode()
+            .catch(() => undefined)
+            .then(() => {
+                if (!cancelled) {
+                    setShown((state) =>
+                        state.current === active
+                            ? state
+                            : { current: active, previous: state.current },
+                    );
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [active, wanted]);
 
     useEffect(() => {
         const node = layer.current;
