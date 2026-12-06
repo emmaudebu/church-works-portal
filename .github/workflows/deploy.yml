@@ -113,8 +113,10 @@ jobs:
             mv "$NEW/public/.htaccess.tmp" "$NEW/public/.htaccess"
           fi
 
+          # The host turns off PHP's symlink(), so storage:link can't run.
+          ln -sfn "$APP/shared/storage/app/public" "$NEW/public/storage"
+
           cd "$NEW"
-          $PHP artisan storage:link
           $PHP artisan migrate --force
           $PHP artisan optimize
 
