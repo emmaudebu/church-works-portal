@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
 use App\Models\User;
+use App\Notifications\TestEmail;
+use App\Support\MailSettings;
 use App\Support\MediaLibrary;
 use App\Support\Offices;
 use App\Support\Paystack;
@@ -14,7 +16,9 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -24,6 +28,7 @@ use Inertia\Response;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class SettingsController extends Controller
 {
@@ -49,6 +54,12 @@ class SettingsController extends Controller
                 'configured' => Paystack::isConfigured(),
                 'secret_hint' => Paystack::isConfigured() ? substr((string) Paystack::secretKey(), -4) : null,
                 'webhook_url' => route('paystack.webhook'),
+            ],
+            'mail' => [
+                ...MailSettings::all(),
+                'password_saved' => MailSettings::password() !== null,
+                'configured' => MailSettings::isConfigured(),
+                'email_labels' => MailSettings::EMAILS,
             ],
             'offices' => collect(Offices::LABELS)->map(fn (string $label, string $role) => [
                 'role' => $role,
@@ -168,7 +179,7 @@ class SettingsController extends Controller
     }
 
     /**
-     * Save the homepage slider, welcome and join the team sections. Uploaded
+     * Save the homepage hero size, text sizes and overlay, slider, welcome and join the team sections. Uploaded
      * pictures replace the old ones, which are removed once nothing uses them.
      */
     public function updateHome(Request $request): RedirectResponse
@@ -176,6 +187,13 @@ class SettingsController extends Controller
         $picture = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
 
         $validated = $request->validate([
+            'hero.width' => ['required', Rule::in(Settings::HERO_WIDTHS)],
+            'hero.height' => ['required', Rule::in(Settings::HERO_HEIGHTS)],
+            'hero.custom_height' => ['required', 'integer', 'min:360', 'max:1200'],
+            'hero.overlay_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/', $this->darkEnoughForWhiteText()],
+            'hero.overlay_opacity' => ['required', 'integer', 'min:0', 'max:100'],
+            'hero.title_size' => ['required', 'integer', 'min:40', 'max:104'],
+            'hero.text_size' => ['required', 'integer', 'min:14', 'max:28'],
             'slides' => ['required', 'array', 'min:1', 'max:6'],
             'slides.*.id' => ['nullable', 'string', 'max:40'],
             'slides.*.label' => ['required', 'string', 'max:30'],
@@ -191,20 +209,15 @@ class SettingsController extends Controller
             'welcome.button_link' => ['required', 'string', 'max:500', $this->safeLink()],
             'welcome.image' => $picture,
             'welcome.small_image' => $picture,
+            'welcome.overlay_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'welcome.overlay_opacity' => ['required', 'integer', 'min:0', 'max:100'],
             'units.eyebrow' => ['nullable', 'string', 'max:50'],
             'units.title' => ['required', 'string', 'max:100'],
             'units.accent' => ['nullable', 'string', 'max:60'],
             'units.text' => ['nullable', 'string', 'max:300'],
             'units.image' => $picture,
             'units.remove_image' => ['nullable', 'boolean'],
-            'units.overlay_color' => [
-                'required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/',
-                function (string $attribute, mixed $value, Closure $fail) {
-                    if (preg_match('/^#[0-9a-fA-F]{6}$/', (string) $value) && Settings::contrast($value, '#FFFFFF') < self::MINIMUM_TEXT_CONTRAST) {
-                        $fail('This colour is too light for the white text on top of it.');
-                    }
-                },
-            ],
+            'units.overlay_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/', $this->darkEnoughForWhiteText()],
             'units.overlay_opacity' => ['required', 'integer', 'min:0', 'max:100'],
             'join.eyebrow' => ['nullable', 'string', 'max:50'],
             'join.title' => ['required', 'string', 'max:100'],
@@ -237,9 +250,11 @@ class SettingsController extends Controller
         })->values()->all();
 
         $welcome = [
-            ...collect($validated['welcome'])->except(['image', 'small_image', 'image_media', 'small_image_media'])->map(fn ($value) => $value ?? '')->all(),
+            ...collect($validated['welcome'])->except(['image', 'small_image', 'image_media', 'small_image_media', 'overlay_color', 'overlay_opacity'])->map(fn ($value) => $value ?? '')->all(),
             'image' => MediaLibrary::resolve($request, 'welcome.image', $current['welcome']['image']),
             'small_image' => MediaLibrary::resolve($request, 'welcome.small_image', $current['welcome']['small_image']),
+            'overlay_color' => strtoupper($validated['welcome']['overlay_color']),
+            'overlay_opacity' => (int) $validated['welcome']['overlay_opacity'],
         ];
 
         $units = [
@@ -260,7 +275,17 @@ class SettingsController extends Controller
             ])->values()->all(),
         ];
 
-        $home = ['slides' => $slides, 'welcome' => $welcome, 'units' => $units, 'join' => $join];
+        $hero = [
+            'width' => $validated['hero']['width'],
+            'height' => $validated['hero']['height'],
+            'custom_height' => (int) $validated['hero']['custom_height'],
+            'overlay_color' => strtoupper($validated['hero']['overlay_color']),
+            'overlay_opacity' => (int) $validated['hero']['overlay_opacity'],
+            'title_size' => (int) $validated['hero']['title_size'],
+            'text_size' => (int) $validated['hero']['text_size'],
+        ];
+
+        $home = ['hero' => $hero, 'slides' => $slides, 'welcome' => $welcome, 'units' => $units, 'join' => $join];
 
         Settings::set('home', $home);
 
@@ -289,6 +314,71 @@ class SettingsController extends Controller
         }
 
         return back()->with('success', 'Payment keys saved.');
+    }
+
+    /**
+     * Save the SMTP server, the sender and which emails go out. The server
+     * password is encrypted and never sent back to the browser; leaving it
+     * empty keeps the one already saved.
+     */
+    public function updateMail(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'enabled' => ['boolean'],
+            'host' => ['nullable', 'required_if_accepted:enabled', 'string', 'max:255'],
+            'port' => ['required', 'integer', 'min:1', 'max:65535'],
+            'encryption' => ['required', Rule::in(MailSettings::ENCRYPTIONS)],
+            'username' => ['nullable', 'string', 'max:255'],
+            'mail_password' => ['nullable', 'string', 'max:255'],
+            'from_address' => ['nullable', 'required_if_accepted:enabled', 'email', 'max:255'],
+            'from_name' => ['nullable', 'string', 'max:100'],
+            'reply_to' => ['nullable', 'email', 'max:255'],
+            'emails' => ['array'],
+            'emails.*' => ['boolean'],
+            'password' => ['required', 'current_password'],
+        ], [
+            'host.required_if_accepted' => 'Enter the SMTP server to send emails through.',
+            'from_address.required_if_accepted' => 'Enter the address emails are sent from.',
+        ]);
+
+        Settings::set('mail', [
+            'enabled' => (bool) ($validated['enabled'] ?? false),
+            'host' => trim($validated['host'] ?? ''),
+            'port' => (int) $validated['port'],
+            'encryption' => $validated['encryption'],
+            'username' => trim($validated['username'] ?? ''),
+            'from_address' => $validated['from_address'] ?? '',
+            'from_name' => trim($validated['from_name'] ?? ''),
+            'reply_to' => $validated['reply_to'] ?? '',
+            'emails' => collect(MailSettings::EMAILS)
+                ->map(fn (string $label, string $email) => (bool) ($validated['emails'][$email] ?? false))
+                ->all(),
+        ]);
+
+        if (! empty($validated['mail_password'])) {
+            Settings::set('mail_password', Crypt::encryptString($validated['mail_password']));
+        }
+
+        // Queue workers keep the old server until they restart.
+        Artisan::call('queue:restart');
+
+        return back()->with('success', 'Email settings saved.');
+    }
+
+    /**
+     * Send a test email through the saved server, showing why it failed if it did.
+     */
+    public function sendTestEmail(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['email' => ['required', 'email', 'max:255']]);
+
+        try {
+            Notification::route('mail', $validated['email'])->notifyNow(new TestEmail);
+        } catch (TransportExceptionInterface $exception) {
+            return back()->withErrors(['email' => 'The email could not be sent: '.$exception->getMessage()]);
+        }
+
+        return back()->with('success', "Test email sent to {$validated['email']}.");
     }
 
     /**
@@ -441,6 +531,18 @@ class SettingsController extends Controller
     /**
      * Only web addresses and pages on this site, never script links.
      */
+    /**
+     * An overlay colour must be dark enough for the white text on top of it.
+     */
+    private function darkEnoughForWhiteText(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            if (preg_match('/^#[0-9a-fA-F]{6}$/', (string) $value) && Settings::contrast($value, '#FFFFFF') < self::MINIMUM_TEXT_CONTRAST) {
+                $fail('This colour is too light for the white text on top of it.');
+            }
+        };
+    }
+
     private function safeLink(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) {

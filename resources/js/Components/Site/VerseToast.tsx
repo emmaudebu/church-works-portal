@@ -161,17 +161,17 @@ export default function VerseToast({
             aria-label="Bible verse"
             onMouseEnter={() => clearTimeout(hideTimer.current)}
             onMouseLeave={startHideTimer}
-            className={`fixed z-40 w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-2xl border border-gold-500/40 bg-charcoal-900/95 text-white shadow-2xl backdrop-blur transition duration-300 ${placement} ${leaving ? 'translate-y-2 opacity-0' : enter}`}
+            className={`fixed z-40 w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-2xl border border-gold-500/50 bg-white/95 text-neutral-900 shadow-[0_20px_50px_rgb(0_0_0/0.25)] backdrop-blur transition duration-300 ${placement} ${leaving ? 'translate-y-2 opacity-0' : enter}`}
         >
             <div className="flex gap-3 p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-neutral-900">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-700 text-gold-300">
                     <BookOpen size={20} strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                     <blockquote className="font-serif text-base italic leading-snug">
                         “{verse.text}”
                     </blockquote>
-                    <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-gold-300">
+                    <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-primary-700">
                         {verse.reference}
                     </p>
                 </div>
@@ -179,7 +179,7 @@ export default function VerseToast({
                     type="button"
                     aria-label="Close verse and stop showing verses for this visit"
                     onClick={dismiss}
-                    className="self-start rounded-full p-1 text-silver-300 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
+                    className="self-start rounded-full p-1 text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
                 >
                     <X size={16} strokeWidth={2} aria-hidden="true" />
                 </button>

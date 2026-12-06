@@ -1,5 +1,4 @@
-import Embers from '@/Components/Site/Embers';
-import { Crown, Sparkles } from 'lucide-react';
+import { Award, Sparkles } from 'lucide-react';
 
 export type Spotlight = {
     full_name: string;
@@ -9,18 +8,7 @@ export type Spotlight = {
     month: string;
 };
 
-const SPARKLES = [
-    { place: '-left-5 top-10', size: 22, delay: '0s' },
-    { place: '-right-6 top-1/4', size: 28, delay: '0.7s' },
-    { place: '-left-7 bottom-1/4', size: 18, delay: '1.4s' },
-    { place: '-right-4 bottom-14', size: 20, delay: '2.1s' },
-];
-
-export default function BestMemberSpotlight({
-    winner,
-}: {
-    winner: Spotlight;
-}) {
+export default function BestMemberSpotlight({ winner }: { winner: Spotlight }) {
     const initials = winner.full_name
         .split(/\s+/)
         .slice(0, 2)
@@ -28,81 +16,76 @@ export default function BestMemberSpotlight({
         .join('')
         .toUpperCase();
 
+    const [monthName] = winner.month.split(' ');
+
     return (
         <section
             id="best-member"
-            className="relative scroll-mt-28 overflow-hidden bg-charcoal-900 py-20 text-white"
+            className="mx-auto w-full max-w-7xl scroll-mt-36 px-4 md:px-8"
         >
-            <Embers density={0.6} />
-            <div className="absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 animate-glow rounded-full bg-gold-500/25 blur-3xl lg:left-1/4" />
-
-            <div className="relative mx-auto grid max-w-5xl items-center gap-14 px-4 md:px-8 lg:grid-cols-2">
-                <div className="reveal relative mx-auto w-full max-w-xs">
-                    {SPARKLES.map((sparkle) => (
-                        <Sparkles
-                            key={sparkle.delay}
-                            size={sparkle.size}
-                            strokeWidth={1.5}
-                            aria-hidden="true"
-                            style={{ animationDelay: sparkle.delay }}
-                            className={`absolute z-10 animate-twinkle text-gold-300 ${sparkle.place}`}
-                        />
-                    ))}
-
-                    <span className="absolute -top-7 left-1/2 z-20 flex h-14 w-14 -translate-x-1/2 animate-float items-center justify-center rounded-full bg-gold-500 text-neutral-900 shadow-soft ring-4 ring-charcoal-900">
-                        <Crown size={26} strokeWidth={1.75} aria-hidden="true" />
-                    </span>
-
-                    <div className="relative overflow-hidden rounded-3xl p-[3px] shadow-soft">
-                        <div
-                            aria-hidden="true"
-                            className="absolute left-1/2 top-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2 animate-border-spin bg-[conic-gradient(var(--tw-gradient-stops))] from-gold-500 via-white to-gold-500"
-                        />
-                        <div className="relative overflow-hidden rounded-[1.35rem] bg-primary-900">
-                            <div className="relative aspect-[4/5]">
-                                {winner.photo_url ? (
-                                    <img
-                                        src={winner.photo_url}
-                                        alt={winner.full_name}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <span
-                                        aria-hidden="true"
-                                        className="flex h-full items-center justify-center font-serif text-8xl text-gold-300"
-                                    >
-                                        {initials}
-                                    </span>
-                                )}
-                                <div
-                                    aria-hidden="true"
-                                    className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 animate-shine bg-gradient-to-r from-transparent via-white/50 to-transparent"
+            <div className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl border border-gold-300/70 bg-gradient-to-br from-[#FFF6DC] via-gold-50 to-[#F3DC9B] p-8 md:grid-cols-12 md:p-10">
+                <div
+                    aria-hidden="true"
+                    className="absolute -left-20 top-1/2 -z-10 h-80 w-80 -translate-y-1/2 rounded-full bg-primary-700/10 blur-3xl"
+                />
+                <div
+                    aria-hidden="true"
+                    className="absolute -right-10 -top-16 -z-10 h-72 w-72 rounded-full bg-white/70 blur-3xl"
+                />
+                <Sparkles
+                    aria-hidden="true"
+                    strokeWidth={1}
+                    className="absolute right-8 top-8 -z-10 hidden h-16 w-16 text-gold-500/60 md:block"
+                />
+                <div className="reveal flex justify-center md:col-span-4">
+                    <div className="relative flex h-72 w-60 flex-col items-center justify-between overflow-hidden rounded-[1.25rem] border border-gold-500/60 bg-gradient-to-b from-primary-500 via-primary-700 to-primary-900 p-6 text-center text-white shadow-[0_24px_48px_rgb(var(--primary-900)/0.3)]">
+                        {winner.photo_url && (
+                            <>
+                                <img
+                                    src={winner.photo_url}
+                                    alt=""
+                                    className="absolute inset-0 h-full w-full object-cover object-top"
                                 />
-                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal-900 via-charcoal-900/80 to-transparent px-5 pb-5 pt-16 text-center">
-                                    <p className="font-serif text-2xl font-semibold leading-snug">
-                                        {winner.full_name}
-                                    </p>
-                                    {winner.unit && (
-                                        <p className="mt-0.5 text-sm text-gold-300">
-                                            {winner.unit}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-primary-900 via-primary-900/30 to-transparent" />
+                            </>
+                        )}
+                        <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gold-300 text-obsidian-900">
+                            <Award
+                                size={18}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                        </span>
+                        {!winner.photo_url && (
+                            <span
+                                aria-hidden="true"
+                                className="font-serif text-6xl font-bold text-gold-300"
+                            >
+                                {initials}
+                            </span>
+                        )}
+                        <div className="relative">
+                            <p className="font-serif text-lg font-semibold leading-snug">
+                                {winner.full_name}
+                            </p>
+                            {winner.unit && (
+                                <p className="text-xs font-medium uppercase tracking-wider text-white/75">
+                                    {winner.unit}
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
 
-                <div className="reveal text-center lg:text-left">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
-                        {winner.month}
+                <div className="reveal flex flex-col gap-3 md:col-span-8">
+                    <p className="font-mono text-xs uppercase text-primary-700">
+                        Congratulations · {winner.month}
                     </p>
-                    <h2 className="mt-2 text-4xl font-medium leading-tight md:text-5xl">
-                        Best Member of{' '}
-                        <em className="accent">the Month</em>
+                    <h2 className="text-[1.75rem] font-bold leading-tight text-neutral-900 md:text-4xl">
+                        Best Member of the Month —{' '}
+                        <em className="text-primary-700">{monthName}</em>
                     </h2>
-                    <div className="mx-auto mt-4 h-0.5 w-16 bg-gold-500 lg:mx-0" />
-                    <p className="mt-5 text-lg text-white/80">
+                    <p className="max-w-prose text-base leading-relaxed text-cocoa">
                         Congratulations to {winner.full_name}, honoured for
                         faithful attendance and punctuality in the{' '}
                         {winner.department} throughout {winner.month}.

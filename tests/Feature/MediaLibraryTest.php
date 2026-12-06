@@ -45,6 +45,7 @@ function homepageWithSlide(array $slide): array
     $home = Settings::home();
 
     return [
+        'hero' => $home['hero'],
         'slides' => [['label' => 'New', 'title' => 'New slide', ...$slide]],
         'welcome' => collect($home['welcome'])->except(['image', 'small_image'])->all(),
         'units' => collect($home['units'])->except('image')->all(),

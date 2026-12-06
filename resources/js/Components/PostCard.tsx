@@ -1,7 +1,6 @@
-import Badge from '@/Components/Badge';
 import { PostCard as PostCardData } from '@/types';
 import { Link } from '@inertiajs/react';
-import { MapPin } from 'lucide-react';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 
 export const POST_TYPE_LABELS = {
     news: 'News',
@@ -19,56 +18,74 @@ export default function PostCard({
     return (
         <Link
             href={route('posts.show', post.id)}
-            className={`reveal group card flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 ${
+            className={`reveal group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-colors duration-150 hover:border-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 ${
                 featured ? 'sm:col-span-2 md:flex-row' : ''
             }`}
         >
             <span
-                className={`relative block overflow-hidden bg-charcoal-900 ${
-                    featured ? 'aspect-[16/10] md:aspect-auto md:w-3/5' : 'aspect-[16/10]'
+                className={`relative block shrink-0 overflow-hidden bg-obsidian-900 ${
+                    featured
+                        ? 'h-56 sm:h-64 md:h-auto md:min-h-72 md:w-3/5'
+                        : 'h-56 sm:h-64'
                 }`}
             >
                 <img
                     src={post.image_url}
                     alt=""
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
-                <span className="absolute bottom-0 left-4 flex w-14 flex-col items-center rounded-t-full bg-primary-700 px-1 pb-1.5 pt-3 text-white">
-                    <span className="font-serif text-xl leading-none tabular-nums">
+                <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-medium text-neutral-900">
+                    {POST_TYPE_LABELS[post.type]}
+                </span>
+                <span className="absolute bottom-4 right-4 rounded-xl bg-obsidian-900 px-3 py-1.5 text-center text-white">
+                    <span className="block font-mono text-base font-bold leading-none tabular-nums">
                         {post.day}
                     </span>
-                    <span className="mt-0.5 text-[10px] uppercase tracking-wider text-gold-300">
+                    <span className="text-xs font-medium uppercase">
                         {post.month}
                     </span>
                 </span>
             </span>
             <span
-                className={`flex flex-1 flex-col p-5 ${featured ? 'md:justify-center md:p-8' : ''}`}
+                className={`flex flex-1 flex-col justify-between gap-4 p-6 ${featured ? 'md:justify-center md:p-8' : ''}`}
             >
                 <span>
-                    <Badge variant="gold">{POST_TYPE_LABELS[post.type]}</Badge>
+                    <span
+                        className={`block font-serif font-semibold leading-snug text-neutral-900 transition-colors group-hover:text-primary-700 ${
+                            featured
+                                ? 'text-2xl md:text-3xl'
+                                : 'text-[1.375rem]'
+                        }`}
+                    >
+                        {post.title}
+                    </span>
+                    <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-cocoa">
+                        {post.excerpt}
+                    </span>
                 </span>
-                <span
-                    className={`mt-2 block font-serif font-semibold leading-snug ${
-                        featured ? 'text-2xl md:text-3xl' : 'text-lg'
-                    }`}
-                >
-                    {post.title}
-                </span>
-                <span className="mt-1 block text-sm text-neutral-600">
-                    {post.excerpt}
-                </span>
-                {post.venue && (
-                    <span className="mt-2 flex items-center gap-1 text-sm text-neutral-600">
-                        <MapPin
+                <span className="flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <span className="flex min-w-0 items-center gap-1.5 truncate text-xs text-cocoa">
+                        {post.venue && (
+                            <>
+                                <MapPin
+                                    size={16}
+                                    strokeWidth={1.75}
+                                    aria-hidden="true"
+                                    className="shrink-0"
+                                />
+                                <span className="truncate">{post.venue}</span>
+                            </>
+                        )}
+                    </span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-neutral-900 transition-colors duration-150 group-hover:border-primary-700 group-hover:bg-primary-700 group-hover:text-white">
+                        <ArrowUpRight
                             size={16}
                             strokeWidth={1.75}
                             aria-hidden="true"
                         />
-                        {post.venue}
                     </span>
-                )}
+                </span>
             </span>
         </Link>
     );

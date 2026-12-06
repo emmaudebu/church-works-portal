@@ -29,6 +29,7 @@ export default {
                     50: '#FBF6E6',
                     300: '#E3C76A',
                     500: 'rgb(var(--gold-500) / <alpha-value>)',
+                    700: '#755B00',
                 },
                 silver: {
                     300: '#C0C0C0',
@@ -37,6 +38,15 @@ export default {
                 charcoal: {
                     900: '#1A1A1A',
                 },
+                obsidian: {
+                    700: '#36332E',
+                    800: '#24221F',
+                    900: '#181715',
+                },
+                cream: '#FDF9F3',
+                sand: '#F8F3ED',
+                line: '#E6E2DC',
+                cocoa: '#5B403D',
                 neutral: {
                     50: '#F8F7F5',
                     200: '#E7E4DF',
@@ -49,7 +59,9 @@ export default {
             },
             fontFamily: {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                serif: ['"Playfair Display"', ...defaultTheme.fontFamily.serif],
+                serif: ['Fraunces', ...defaultTheme.fontFamily.serif],
+                body: ['Montserrat', ...defaultTheme.fontFamily.sans],
+                mono: ['"Space Mono"', ...defaultTheme.fontFamily.mono],
             },
             boxShadow: {
                 soft: '0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(122,18,16,.06)',

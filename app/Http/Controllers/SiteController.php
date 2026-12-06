@@ -180,6 +180,7 @@ class SiteController extends Controller
 
         return Inertia::render('Site/News', [
             'type' => $type,
+            'heroImages' => Settings::heroPictures(),
             'posts' => $visible()
                 ->when($type, fn ($query) => $query->where('type', $type))
                 ->latest('published_at')

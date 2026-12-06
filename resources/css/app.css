@@ -84,6 +84,88 @@
     animation: scan-line 2s ease-in-out infinite alternate;
 }
 
+/* Hero pictures: the new one wipes in over the last, then keeps drifting. */
+@keyframes hero-wipe {
+    from {
+        clip-path: inset(0 0 0 100%);
+        transform: scale(1.04);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+        transform: scale(1);
+    }
+}
+
+@keyframes hero-drift {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.03);
+    }
+}
+
+.hero-wipe {
+    animation: hero-wipe 1.3s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+.hero-drift {
+    animation: hero-drift 18s ease-in-out infinite alternate;
+}
+
+/* Soft red and gold glows that wander slowly behind the hero text. */
+@keyframes aurora-a {
+    from {
+        transform: translate3d(-10%, -6%, 0) scale(1);
+    }
+    to {
+        transform: translate3d(14%, 10%, 0) scale(1.25);
+    }
+}
+
+@keyframes aurora-b {
+    from {
+        transform: translate3d(8%, 10%, 0) scale(1.2);
+    }
+    to {
+        transform: translate3d(-12%, -8%, 0) scale(0.9);
+    }
+}
+
+.aurora-a {
+    animation: aurora-a 16s ease-in-out infinite alternate;
+}
+
+.aurora-b {
+    animation: aurora-b 20s ease-in-out infinite alternate;
+}
+
+/* Headline words rising out of their own line, one after another. */
+@keyframes rise {
+    from {
+        transform: translateY(105%) rotate(4deg);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.rise {
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* How long until the next slide, as a filling line. */
+@keyframes progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
 /* Only hidden once the scroll observer is running, so nothing can get stuck. */
 .js-reveal .reveal:not(.is-visible) {
     opacity: 0;

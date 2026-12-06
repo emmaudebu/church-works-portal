@@ -10,12 +10,13 @@ use Illuminate\Support\Facades\Notification;
 class PostNotifier
 {
     /**
-     * Tell the people who may read a post, on the devices they switched on.
+     * Tell the people who may read a post, other than its author, in the
+     * bell and on the devices they switched on.
      */
     public static function send(Post $post): void
     {
         $users = User::where('status', 'active')
-            ->whereHas('pushSubscriptions')
+            ->when($post->author_id, fn ($query, int $authorId) => $query->whereKeyNot($authorId))
             ->when($post->department_id, fn ($query, int $departmentId) => $query->where('department_id', $departmentId))
             ->get();
 

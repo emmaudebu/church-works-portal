@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
@@ -22,6 +23,7 @@ class PostController extends Controller
 
         return Inertia::render('Member/Feed', [
             'type' => $type,
+            'heroImages' => Settings::heroPictures(),
             'posts' => Post::visibleTo($user)
                 ->when($type, fn ($query) => $query->where('type', $type))
                 ->latest('published_at')

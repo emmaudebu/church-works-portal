@@ -437,6 +437,18 @@ test('the member hears the decision on their proof', function () {
     Notification::assertSentTo($this->member, PaymentDecided::class, fn (PaymentDecided $sent) => $sent->approved);
 });
 
+test('the decision reaches the bell of a member with no device switched on', function () {
+    setBank($this);
+    submitTransfer($this);
+
+    $this->actingAs($this->admin)->post(route('admin.payments.approve', Payment::where('status', 'under_review')->sole()));
+
+    expect($this->member->notifications()->sole()->data)->toMatchArray([
+        'title' => 'Payment approved',
+        'url' => route('member.payments', absolute: false),
+    ]);
+});
+
 test('a member sees the bank account of their own department', function () {
     setBank($this);
 

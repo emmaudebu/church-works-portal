@@ -2,12 +2,15 @@
 
 use App\Models\Department;
 use App\Models\User;
+use App\Notifications\AccountApproved;
 use App\Support\CurrentDepartment;
 use App\Support\MemberPhoto;
+use App\Support\Settings;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -117,6 +120,8 @@ test('members can not use any admin member action', function () {
 });
 
 test('bulk approve only touches pending members the admin can reach', function () {
+    Notification::fake();
+
     $mine = User::factory()->pending()->create(['department_id' => $this->technical->id])->assignRole('member');
     $theirs = User::factory()->pending()->create(['department_id' => $this->choir->id])->assignRole('member');
 
@@ -126,6 +131,21 @@ test('bulk approve only touches pending members the admin can reach', function (
 
     expect($mine->fresh()->status)->toBe('active')
         ->and($theirs->fresh()->status)->toBe('pending');
+
+    Notification::assertSentTo($mine, AccountApproved::class);
+    Notification::assertNotSentTo($theirs, AccountApproved::class);
+});
+
+test('the approval email is not sent when switched off', function () {
+    Notification::fake();
+    Settings::set('mail', ['emails' => ['account_approved' => false]]);
+
+    $pending = User::factory()->pending()->create(['department_id' => $this->technical->id])->assignRole('member');
+
+    $this->actingAs($this->deptAdmin)->post('/admin/members/approve', ['ids' => [$pending->id]]);
+
+    expect($pending->fresh()->status)->toBe('active');
+    Notification::assertNotSentTo($pending, AccountApproved::class);
 });
 
 test('suspending requires a reason', function () {

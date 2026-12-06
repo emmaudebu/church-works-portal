@@ -2,15 +2,36 @@ import DangerButton from '@/Components/DangerButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import MediaField, { MediaChoice } from '@/Components/MediaField';
+import { heroOverlay } from '@/Components/Site/HeroBackdrop';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SitePopup from '@/Components/Site/SitePopup';
 import VerseToast from '@/Components/Site/VerseToast';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { HomeContent, HomeSlide, JoinStep, PageProps, SitePopupData, VerseToastData } from '@/types';
+import { HeroSettings, HomeContent, HomeSlide, JoinStep, PageProps, SitePopupData, VerseToastData } from '@/types';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { FormEventHandler, PropsWithChildren, useState } from 'react';
+import {
+    BookOpenText,
+    CalendarClock,
+    Church,
+    CreditCard,
+    House,
+    LucideIcon,
+    Mail,
+    Megaphone,
+    MessageCircle,
+    Palette,
+    ShieldCheck,
+    UserCog,
+} from 'lucide-react';
+import {
+    FormEventHandler,
+    PropsWithChildren,
+    ReactNode,
+    useEffect,
+    useState,
+} from 'react';
 
 type RecurringService = {
     key: string | null;
@@ -26,6 +47,20 @@ type OfficeRow = {
     label: string;
     locked: boolean;
     permissions: string[];
+};
+type MailSettings = {
+    enabled: boolean;
+    host: string;
+    port: number;
+    encryption: 'tls' | 'ssl' | 'none';
+    username: string;
+    from_address: string;
+    from_name: string;
+    reply_to: string;
+    emails: Record<string, boolean>;
+    email_labels: Record<string, string>;
+    password_saved: boolean;
+    configured: boolean;
 };
 type PaystackSettings = {
     public_key: string | null;
@@ -52,22 +87,170 @@ const DAYS = [
     'Saturday',
 ];
 
+type SectionId =
+    | 'church'
+    | 'colours'
+    | 'homepage'
+    | 'popup'
+    | 'verses'
+    | 'services'
+    | 'permissions'
+    | 'admins'
+    | 'whatsapp'
+    | 'email'
+    | 'payments';
+
+/** The settings tabs, grouped the way the menu shows them. */
+const GROUPS: {
+    label: string;
+    sections: { id: SectionId; label: string; icon: LucideIcon }[];
+}[] = [
+    {
+        label: 'General',
+        sections: [
+            { id: 'church', label: 'Church details', icon: Church },
+            { id: 'colours', label: 'Colours', icon: Palette },
+        ],
+    },
+    {
+        label: 'Public website',
+        sections: [
+            { id: 'homepage', label: 'Homepage', icon: House },
+            { id: 'popup', label: 'Visitor pop-up', icon: Megaphone },
+            { id: 'verses', label: 'Bible verses', icon: BookOpenText },
+        ],
+    },
+    {
+        label: 'Church life',
+        sections: [
+            { id: 'services', label: 'Services', icon: CalendarClock },
+        ],
+    },
+    {
+        label: 'Access',
+        sections: [
+            { id: 'permissions', label: 'Permissions', icon: ShieldCheck },
+            { id: 'admins', label: 'Super admins', icon: UserCog },
+        ],
+    },
+    {
+        label: 'Messages and money',
+        sections: [
+            { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+            { id: 'email', label: 'Email', icon: Mail },
+            { id: 'payments', label: 'Payment keys', icon: CreditCard },
+        ],
+    },
+];
+
+const SECTION_IDS = GROUPS.flatMap((group) =>
+    group.sections.map((section) => section.id),
+);
+
+/** The tab named in the address, so a link can open one directly. */
+function tabFromHash(): SectionId {
+    const hash = window.location.hash.slice(1) as SectionId;
+
+    return SECTION_IDS.includes(hash) ? hash : 'church';
+}
+
 const textareaClass =
     'mt-1 block w-full rounded-lg border-neutral-200 text-sm focus:border-primary-700 focus:ring-primary-700';
 
 function Panel({
+    id,
+    icon: Icon,
     title,
     description,
     children,
-}: PropsWithChildren<{ title: string; description?: string }>) {
+}: PropsWithChildren<{
+    id: string;
+    icon: LucideIcon;
+    title: string;
+    description?: string;
+}>) {
     return (
-        <section className="card p-4 sm:p-6">
-            <h2 className="text-xl">{title}</h2>
-            {description && (
-                <p className="mt-1 text-sm text-neutral-600">{description}</p>
-            )}
-            <div className="mt-4">{children}</div>
+        <section
+            id={id}
+            aria-labelledby={`${id}-title`}
+            className="overflow-hidden rounded-[1.75rem] bg-white shadow-soft ring-1 ring-neutral-200/70"
+        >
+            <header className="flex items-start gap-4 border-b border-neutral-200 p-5 sm:p-7">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-700 text-gold-300">
+                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                    <h2 id={`${id}-title`} className="text-2xl">
+                        {title}
+                    </h2>
+                    {description && (
+                        <p className="mt-1 text-sm text-neutral-600">
+                            {description}
+                        </p>
+                    )}
+                </div>
+            </header>
+            <div className="p-5 sm:p-7">{children}</div>
         </section>
+    );
+}
+
+function SectionMenu({
+    current,
+    onSelect,
+}: {
+    current: SectionId;
+    onSelect: (id: SectionId) => void;
+}) {
+    return (
+        <nav aria-label="Settings sections">
+            <ul className="flex gap-1.5 overflow-x-auto pb-1 lg:block lg:space-y-5 lg:overflow-visible lg:pb-0">
+                {GROUPS.map((group) => (
+                    <li key={group.label} className="contents lg:block">
+                        <p className="hidden px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600 lg:block">
+                            {group.label}
+                        </p>
+                        <ul className="contents lg:mt-1.5 lg:block lg:space-y-0.5">
+                            {group.sections.map((section) => {
+                                const active = current === section.id;
+
+                                return (
+                                    <li key={section.id} className="shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => onSelect(section.id)}
+                                            aria-current={
+                                                active ? 'page' : undefined
+                                            }
+                                            className={`group flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-medium transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 ${
+                                                active
+                                                    ? 'bg-charcoal-900 text-white'
+                                                    : 'bg-white text-neutral-600 ring-1 ring-neutral-200 hover:text-neutral-900 lg:bg-transparent lg:ring-0 lg:hover:bg-neutral-50'
+                                            }`}
+                                        >
+                                            <span
+                                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition ${
+                                                    active
+                                                        ? 'bg-gold-500 text-neutral-900'
+                                                        : 'bg-neutral-50 text-neutral-600 group-hover:text-primary-700'
+                                                }`}
+                                            >
+                                                <section.icon
+                                                    size={15}
+                                                    strokeWidth={1.75}
+                                                    aria-hidden="true"
+                                                />
+                                            </span>
+                                            {section.label}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </li>
+                ))}
+            </ul>
+        </nav>
     );
 }
 
@@ -97,7 +280,11 @@ function BrandingForm() {
     };
 
     return (
-        <Panel title="Church details">
+        <Panel
+            id="church"
+            icon={Church}
+            title="Church details"
+        >
             <form onSubmit={submit} className="space-y-4">
                 <div>
                     <InputLabel htmlFor="church_name" value="Church name" />
@@ -216,6 +403,8 @@ function ColorsForm({
 
     return (
         <Panel
+            id="colours"
+            icon={Palette}
             title="Colours"
             description="Colours that would make text hard to read are refused."
         >
@@ -306,6 +495,8 @@ function ServicesForm({ services }: { services: RecurringService[] }) {
 
     return (
         <Panel
+            id="services"
+            icon={CalendarClock}
             title="Recurring services"
             description="Add as many as you hold each week. Saving also updates upcoming services nobody has checked in to, and removes those for any service you delete here."
         >
@@ -464,6 +655,7 @@ function HomepageForm({ home }: { home: HomeContent }) {
     const [previews, setPreviews] = useState<Record<string, string>>({});
 
     const form = useForm<{
+        hero: HeroSettings;
         slides: SlideForm[];
         welcome: Omit<HomeContent['welcome'], 'image' | 'small_image'> & {
             image: File | null;
@@ -478,6 +670,7 @@ function HomepageForm({ home }: { home: HomeContent }) {
         };
         join: Omit<HomeContent['join'], 'steps'> & { steps: JoinStepForm[] };
     }>({
+        hero: home.hero,
         slides: home.slides.map((slide) => ({
             ...slide,
             preview: slide.image,
@@ -539,7 +732,7 @@ function HomepageForm({ home }: { home: HomeContent }) {
 
     const changeWelcome = (
         field: keyof typeof form.data.welcome,
-        value: string | File | null,
+        value: string | number | File | null,
     ) => form.setData('welcome', { ...form.data.welcome, [field]: value });
 
     const pickWelcome = (
@@ -553,6 +746,9 @@ function HomepageForm({ home }: { home: HomeContent }) {
         });
         setPreviews({ ...previews, [field]: choice.preview ?? '' });
     };
+
+    const changeHero = (changes: Partial<HeroSettings>) =>
+        form.setData('hero', { ...form.data.hero, ...changes });
 
     const changeUnits = (changes: Partial<typeof form.data.units>) =>
         form.setData('units', { ...form.data.units, ...changes });
@@ -636,8 +832,10 @@ function HomepageForm({ home }: { home: HomeContent }) {
 
     return (
         <Panel
+            id="homepage"
+            icon={House}
             title="Homepage"
-            description="Change the slider, the welcome section, the units section and the join the team section. The Next event and Latest news card fills in by itself from your posts."
+            description="Change the hero size and shade, the slider, the welcome section, the units section and the join the team section. The Next event and Latest news card fills in by itself from your posts."
         >
             <form onSubmit={submit} className="space-y-6">
                 <section>
@@ -730,19 +928,234 @@ function HomepageForm({ home }: { home: HomeContent }) {
 
                 <section className="space-y-3 border-t border-neutral-200 pt-4">
                     <h3 className="font-sans text-sm font-semibold">
+                        Hero size, text and overlay
+                    </h3>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <InputLabel htmlFor="hero-width" value="Width" />
+                            <select
+                                id="hero-width"
+                                value={form.data.hero.width}
+                                onChange={(e) =>
+                                    changeHero({
+                                        width: e.target.value as HeroSettings['width'],
+                                    })
+                                }
+                                className={textareaClass}
+                            >
+                                <option value="full">Full width, edge to edge</option>
+                                <option value="wide">Wide, with a small margin</option>
+                                <option value="standard">Same width as the page</option>
+                            </select>
+                            <InputError message={errors['hero.width']} className="mt-2" />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="hero-height" value="Height" />
+                            <select
+                                id="hero-height"
+                                value={form.data.hero.height}
+                                onChange={(e) =>
+                                    changeHero({
+                                        height: e.target.value as HeroSettings['height'],
+                                    })
+                                }
+                                className={textareaClass}
+                            >
+                                <option value="photo">Fit the photos (shows them whole)</option>
+                                <option value="screen">Fill the screen</option>
+                                <option value="custom">Choose a height</option>
+                            </select>
+                            <InputError message={errors['hero.height']} className="mt-2" />
+                        </div>
+                        {form.data.hero.height === 'custom' && (
+                            <div className="sm:col-span-2">
+                                <InputLabel
+                                    htmlFor="hero-custom-height"
+                                    value={`Height: ${form.data.hero.custom_height}px`}
+                                />
+                                <input
+                                    id="hero-custom-height"
+                                    type="range"
+                                    min={360}
+                                    max={1200}
+                                    step={20}
+                                    value={form.data.hero.custom_height}
+                                    onChange={(e) =>
+                                        changeHero({
+                                            custom_height: Number(e.target.value),
+                                        })
+                                    }
+                                    className="mt-2 block w-full accent-primary-700"
+                                />
+                                <InputError message={errors['hero.custom_height']} className="mt-2" />
+                            </div>
+                        )}
+                        <div>
+                            <InputLabel htmlFor="hero-overlay-color" value="Overlay colour" />
+                            <div className="mt-1 flex items-center gap-3">
+                                <input
+                                    id="hero-overlay-color"
+                                    type="color"
+                                    value={form.data.hero.overlay_color}
+                                    onChange={(e) =>
+                                        changeHero({
+                                            overlay_color: e.target.value.toUpperCase(),
+                                        })
+                                    }
+                                    className="h-10 w-14 cursor-pointer rounded-lg border border-neutral-200"
+                                />
+                                <span className="font-mono text-sm text-neutral-600">
+                                    {form.data.hero.overlay_color}
+                                </span>
+                            </div>
+                            <InputError message={errors['hero.overlay_color']} className="mt-2" />
+                        </div>
+                        <div>
+                            <InputLabel
+                                htmlFor="hero-overlay-opacity"
+                                value={`Overlay opacity: ${form.data.hero.overlay_opacity}%`}
+                            />
+                            <input
+                                id="hero-overlay-opacity"
+                                type="range"
+                                min={0}
+                                max={100}
+                                step={5}
+                                value={form.data.hero.overlay_opacity}
+                                onChange={(e) =>
+                                    changeHero({
+                                        overlay_opacity: Number(e.target.value),
+                                    })
+                                }
+                                className="mt-2 block w-full accent-primary-700"
+                            />
+                            <p className="mt-1 text-xs text-neutral-600">
+                                0% shows the photos as they are; 100% covers
+                                them completely. It also shades the banners on
+                                the other pages.
+                            </p>
+                            {form.data.hero.overlay_opacity < 40 && (
+                                <p className="mt-1 text-xs text-warning">
+                                    The words may be hard to read on a bright
+                                    photo. Check the preview below.
+                                </p>
+                            )}
+                            <InputError message={errors['hero.overlay_opacity']} className="mt-2" />
+                        </div>
+                        <div>
+                            <InputLabel
+                                htmlFor="hero-title-size"
+                                value={`Headline size: ${form.data.hero.title_size}px`}
+                            />
+                            <input
+                                id="hero-title-size"
+                                type="range"
+                                min={40}
+                                max={104}
+                                step={4}
+                                value={form.data.hero.title_size}
+                                onChange={(e) =>
+                                    changeHero({
+                                        title_size: Number(e.target.value),
+                                    })
+                                }
+                                className="mt-2 block w-full accent-primary-700"
+                            />
+                            <p className="mt-1 text-xs text-neutral-600">
+                                The size on computers. Phones and tablets get a
+                                smaller size that fits their screen.
+                            </p>
+                            <InputError message={errors['hero.title_size']} className="mt-2" />
+                        </div>
+                        <div>
+                            <InputLabel
+                                htmlFor="hero-text-size"
+                                value={`Sentence size: ${form.data.hero.text_size}px`}
+                            />
+                            <input
+                                id="hero-text-size"
+                                type="range"
+                                min={14}
+                                max={28}
+                                step={1}
+                                value={form.data.hero.text_size}
+                                onChange={(e) =>
+                                    changeHero({
+                                        text_size: Number(e.target.value),
+                                    })
+                                }
+                                className="mt-2 block w-full accent-primary-700"
+                            />
+                            <p className="mt-1 text-xs text-neutral-600">
+                                The sentence under the headline.
+                            </p>
+                            <InputError message={errors['hero.text_size']} className="mt-2" />
+                        </div>
+                    </div>
+                    <p className="text-xs text-neutral-600">
+                        On phones the hero always fills the screen, so the
+                        sides of wide photos are trimmed there.
+                    </p>
+
+                    <div
+                        aria-hidden="true"
+                        className="relative flex aspect-[3/2] max-h-72 w-full items-end overflow-hidden rounded-lg bg-charcoal-900 p-5 text-white"
+                    >
+                        {form.data.slides[0]?.preview && (
+                            <img
+                                src={form.data.slides[0].preview}
+                                alt=""
+                                className="absolute inset-0 h-full w-full object-cover"
+                            />
+                        )}
+                        <div
+                            className="absolute inset-0"
+                            style={{
+                                backgroundImage: heroOverlay(
+                                    form.data.hero.overlay_color,
+                                    form.data.hero.overlay_opacity,
+                                ),
+                            }}
+                        />
+                        <div className="relative">
+                            <p
+                                className="font-serif font-bold leading-tight"
+                                style={{
+                                    fontSize: form.data.hero.title_size * 0.4,
+                                }}
+                            >
+                                {form.data.slides[0]?.title}{' '}
+                                <em className="text-gold-300">
+                                    {form.data.slides[0]?.accent}
+                                </em>
+                            </p>
+                            <p
+                                className="mt-2 max-w-md text-white/80"
+                                style={{
+                                    fontSize: form.data.hero.text_size * 0.7,
+                                }}
+                            >
+                                {form.data.slides[0]?.text}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="space-y-3 border-t border-neutral-200 pt-4">
+                    <h3 className="font-sans text-sm font-semibold">
                         Welcome section
                     </h3>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <MediaField
                             id="welcome-image"
-                            label="Main arched picture"
+                            label="Welcome picture"
                             preview={previews.image ?? home.welcome.image}
                             onChange={(choice) => pickWelcome('image', choice)}
                             error={errors['welcome.image']}
                         />
                         <MediaField
                             id="welcome-small-image"
-                            label="Small round picture"
+                            label="Small picture (used on the news page banners)"
                             preview={
                                 previews.small_image ??
                                 home.welcome.small_image
@@ -752,6 +1165,88 @@ function HomepageForm({ home }: { home: HomeContent }) {
                             }
                             error={errors['welcome.small_image']}
                         />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-3">
+                            <div>
+                                <InputLabel
+                                    htmlFor="welcome-overlay-color"
+                                    value="Picture overlay colour"
+                                />
+                                <div className="mt-1 flex items-center gap-3">
+                                    <input
+                                        id="welcome-overlay-color"
+                                        type="color"
+                                        value={form.data.welcome.overlay_color}
+                                        onChange={(e) =>
+                                            changeWelcome(
+                                                'overlay_color',
+                                                e.target.value.toUpperCase(),
+                                            )
+                                        }
+                                        className="h-10 w-14 cursor-pointer rounded-lg border border-neutral-200"
+                                    />
+                                    <span className="font-mono text-sm text-neutral-600">
+                                        {form.data.welcome.overlay_color}
+                                    </span>
+                                </div>
+                                <InputError
+                                    message={errors['welcome.overlay_color']}
+                                    className="mt-2"
+                                />
+                            </div>
+                            <div>
+                                <InputLabel
+                                    htmlFor="welcome-overlay-opacity"
+                                    value={`Picture overlay opacity: ${form.data.welcome.overlay_opacity}%`}
+                                />
+                                <input
+                                    id="welcome-overlay-opacity"
+                                    type="range"
+                                    min={0}
+                                    max={100}
+                                    step={5}
+                                    value={form.data.welcome.overlay_opacity}
+                                    onChange={(e) =>
+                                        changeWelcome(
+                                            'overlay_opacity',
+                                            Number(e.target.value),
+                                        )
+                                    }
+                                    className="mt-2 block w-full accent-primary-700"
+                                />
+                                <p className="mt-1 text-xs text-neutral-600">
+                                    0% shows the picture as it is; 100% covers
+                                    it completely.
+                                </p>
+                                <InputError
+                                    message={errors['welcome.overlay_opacity']}
+                                    className="mt-2"
+                                />
+                            </div>
+                        </div>
+                        <div
+                            aria-hidden="true"
+                            className="relative h-44 overflow-hidden rounded-lg bg-charcoal-900"
+                        >
+                            <img
+                                src={previews.image || home.welcome.image}
+                                alt=""
+                                className="absolute inset-0 h-full w-full object-cover object-[50%_28%]"
+                            />
+                            <div
+                                className="absolute inset-0"
+                                style={{
+                                    backgroundColor:
+                                        form.data.welcome.overlay_color,
+                                    opacity:
+                                        form.data.welcome.overlay_opacity / 100,
+                                }}
+                            />
+                            <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-900">
+                                Behind every service
+                            </span>
+                        </div>
                     </div>
                     {text(
                         'welcome-eyebrow',
@@ -1101,6 +1596,8 @@ function VerseToastForm({ toast }: { toast: VerseToastData }) {
 
     return (
         <Panel
+            id="verses"
+            icon={BookOpenText}
             title="Bible verse toast"
             description="Random verses that slide in on the public website and member pages. Visitors can close them."
         >
@@ -1243,6 +1740,8 @@ function PopupForm({ popup }: { popup: SitePopupData }) {
 
     return (
         <Panel
+            id="popup"
+            icon={Megaphone}
             title="Visitor pop-up"
             description="Shown over the public website. Visitors can always close it."
         >
@@ -1465,6 +1964,8 @@ function PaystackForm({ paystack }: { paystack: PaystackSettings }) {
 
     return (
         <Panel
+            id="payments"
+            icon={CreditCard}
             title="Payment keys"
             description="Your Paystack keys, from the Paystack dashboard under Settings, API Keys and Webhooks."
         >
@@ -1541,6 +2042,365 @@ function PaystackForm({ paystack }: { paystack: PaystackSettings }) {
     );
 }
 
+/** The usual port for each kind of encryption. */
+const MAIL_PORTS: Record<MailSettings['encryption'], number> = {
+    tls: 587,
+    ssl: 465,
+    none: 25,
+};
+
+function MailForm({ mail }: { mail: MailSettings }) {
+    const { auth, branding } = usePage<PageProps>().props;
+    const form = useForm({
+        enabled: mail.enabled,
+        host: mail.host,
+        port: mail.port,
+        encryption: mail.encryption,
+        username: mail.username,
+        mail_password: '',
+        from_address: mail.from_address,
+        from_name: mail.from_name,
+        reply_to: mail.reply_to,
+        emails: mail.emails,
+        password: '',
+    });
+    const test = useForm({ email: auth.user?.email ?? '' });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+
+        form.put(route('admin.settings.mail'), {
+            preserveScroll: true,
+            onFinish: () => form.reset('mail_password', 'password'),
+        });
+    };
+
+    const sendTest: FormEventHandler = (e) => {
+        e.preventDefault();
+
+        test.post(route('admin.settings.mail.test'), { preserveScroll: true });
+    };
+
+    return (
+        <Panel
+            id="email"
+            icon={Mail}
+            title="Email"
+            description="The mail server that password reset links and member emails are sent through."
+        >
+            <form onSubmit={submit} className="space-y-5">
+                <p className="rounded-lg bg-gold-50 p-3 text-sm">
+                    {mail.configured
+                        ? `Emails are sent through ${mail.host} from ${mail.from_address}.`
+                        : 'Emails are not being sent yet. Enter your mail server below, switch it on and send a test email.'}
+                </p>
+
+                <label className="flex items-center gap-2 text-sm font-medium">
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        checked={form.data.enabled}
+                        onChange={(e) =>
+                            form.setData('enabled', e.target.checked)
+                        }
+                        className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700"
+                    />
+                    Send emails through this server
+                </label>
+
+                <section className="space-y-3 border-t border-neutral-200 pt-4">
+                    <h3 className="font-sans text-sm font-semibold">
+                        Mail server (SMTP)
+                    </h3>
+                    <p className="text-xs text-neutral-600">
+                        On cPanel, open Email Accounts, choose Connect Devices
+                        next to the address and copy the outgoing server
+                        details. It is usually mail.yourdomain.com, port 465
+                        with SSL, and the full email address as the username.
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+                        <div>
+                            <InputLabel htmlFor="mail_host" value="Server" />
+                            <TextInput
+                                id="mail_host"
+                                value={form.data.host}
+                                placeholder="mail.yourchurch.org"
+                                autoComplete="off"
+                                onChange={(e) =>
+                                    form.setData('host', e.target.value)
+                                }
+                                className="mt-1 block w-full"
+                            />
+                            <InputError
+                                message={form.errors.host}
+                                className="mt-2"
+                            />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="mail_port" value="Port" />
+                            <TextInput
+                                id="mail_port"
+                                type="number"
+                                min={1}
+                                max={65535}
+                                value={form.data.port}
+                                onChange={(e) =>
+                                    form.setData('port', Number(e.target.value))
+                                }
+                                className="mt-1 block w-full"
+                            />
+                            <InputError
+                                message={form.errors.port}
+                                className="mt-2"
+                            />
+                        </div>
+                    </div>
+                    <div>
+                        <InputLabel
+                            htmlFor="mail_encryption"
+                            value="Encryption"
+                        />
+                        <select
+                            id="mail_encryption"
+                            value={form.data.encryption}
+                            onChange={(e) => {
+                                const encryption = e.target
+                                    .value as MailSettings['encryption'];
+
+                                form.setData({
+                                    ...form.data,
+                                    encryption,
+                                    port: MAIL_PORTS[encryption],
+                                });
+                            }}
+                            className={textareaClass}
+                        >
+                            <option value="ssl">SSL (usually port 465)</option>
+                            <option value="tls">
+                                TLS / STARTTLS (usually port 587)
+                            </option>
+                            <option value="none">None (not recommended)</option>
+                        </select>
+                        <InputError
+                            message={form.errors.encryption}
+                            className="mt-2"
+                        />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <InputLabel
+                                htmlFor="mail_username"
+                                value="Username"
+                            />
+                            <TextInput
+                                id="mail_username"
+                                value={form.data.username}
+                                placeholder="no-reply@yourchurch.org"
+                                autoComplete="off"
+                                onChange={(e) =>
+                                    form.setData('username', e.target.value)
+                                }
+                                className="mt-1 block w-full"
+                            />
+                            <InputError
+                                message={form.errors.username}
+                                className="mt-2"
+                            />
+                        </div>
+                        <div>
+                            <InputLabel
+                                htmlFor="mail_password"
+                                value={
+                                    mail.password_saved
+                                        ? 'Password (leave empty to keep the saved one)'
+                                        : 'Password'
+                                }
+                            />
+                            <TextInput
+                                id="mail_password"
+                                type="password"
+                                autoComplete="new-password"
+                                value={form.data.mail_password}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'mail_password',
+                                        e.target.value,
+                                    )
+                                }
+                                className="mt-1 block w-full"
+                            />
+                            <InputError
+                                message={form.errors.mail_password}
+                                className="mt-2"
+                            />
+                        </div>
+                    </div>
+                </section>
+
+                <section className="space-y-3 border-t border-neutral-200 pt-4">
+                    <h3 className="font-sans text-sm font-semibold">Sender</h3>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <InputLabel
+                                htmlFor="mail_from_address"
+                                value="Send from address"
+                            />
+                            <TextInput
+                                id="mail_from_address"
+                                type="email"
+                                value={form.data.from_address}
+                                placeholder="no-reply@yourchurch.org"
+                                onChange={(e) =>
+                                    form.setData('from_address', e.target.value)
+                                }
+                                className="mt-1 block w-full"
+                            />
+                            <p className="mt-1 text-xs text-neutral-600">
+                                Use an address on the same mail server, or
+                                emails may land in spam.
+                            </p>
+                            <InputError
+                                message={form.errors.from_address}
+                                className="mt-2"
+                            />
+                        </div>
+                        <div>
+                            <InputLabel
+                                htmlFor="mail_from_name"
+                                value="Sender name"
+                            />
+                            <TextInput
+                                id="mail_from_name"
+                                value={form.data.from_name}
+                                placeholder={branding.church_name}
+                                onChange={(e) =>
+                                    form.setData('from_name', e.target.value)
+                                }
+                                className="mt-1 block w-full"
+                            />
+                            <p className="mt-1 text-xs text-neutral-600">
+                                Left empty, emails come from the church name.
+                            </p>
+                            <InputError
+                                message={form.errors.from_name}
+                                className="mt-2"
+                            />
+                        </div>
+                    </div>
+                    <div>
+                        <InputLabel
+                            htmlFor="mail_reply_to"
+                            value="Replies go to (optional)"
+                        />
+                        <TextInput
+                            id="mail_reply_to"
+                            type="email"
+                            value={form.data.reply_to}
+                            placeholder="office@yourchurch.org"
+                            onChange={(e) =>
+                                form.setData('reply_to', e.target.value)
+                            }
+                            className="mt-1 block w-full"
+                        />
+                        <InputError
+                            message={form.errors.reply_to}
+                            className="mt-2"
+                        />
+                    </div>
+                </section>
+
+                <div className="border-t border-neutral-200 pt-4">
+                    <fieldset className="space-y-2">
+                        <legend className="text-sm font-semibold">
+                            Emails to send
+                        </legend>
+                        <p className="text-xs text-neutral-600">
+                            The forgot password email is always sent.
+                        </p>
+                        {Object.entries(mail.email_labels).map(([key, label]) => (
+                            <label
+                                key={key}
+                                className="flex items-center gap-2 text-sm"
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={form.data.emails[key] ?? false}
+                                    onChange={(e) =>
+                                        form.setData('emails', {
+                                            ...form.data.emails,
+                                            [key]: e.target.checked,
+                                        })
+                                    }
+                                    className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700"
+                                />
+                                {label}
+                            </label>
+                        ))}
+                    </fieldset>
+                </div>
+
+                <div className="border-t border-neutral-200 pt-4">
+                    <InputLabel
+                        htmlFor="mail_confirm_password"
+                        value="Your password, to confirm"
+                    />
+                    <TextInput
+                        id="mail_confirm_password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={form.data.password}
+                        onChange={(e) =>
+                            form.setData('password', e.target.value)
+                        }
+                        required
+                        className="mt-1 block w-full"
+                    />
+                    <InputError
+                        message={form.errors.password}
+                        className="mt-2"
+                    />
+                </div>
+                <PrimaryButton disabled={form.processing}>Save</PrimaryButton>
+            </form>
+
+            <form
+                onSubmit={sendTest}
+                className="mt-8 space-y-3 rounded-2xl bg-neutral-50 p-4 ring-1 ring-neutral-200"
+            >
+                <h3 className="font-sans text-sm font-semibold">
+                    Send a test email
+                </h3>
+                <p className="text-xs text-neutral-600">
+                    Save your settings first, then send a test to check they
+                    work. If it fails, the reason is shown here.
+                </p>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <TextInput
+                        id="mail_test_email"
+                        type="email"
+                        aria-label="Send the test to"
+                        value={test.data.email}
+                        onChange={(e) => test.setData('email', e.target.value)}
+                        required
+                        className="block w-full"
+                    />
+                    <SecondaryButton
+                        type="submit"
+                        disabled={test.processing}
+                        className="shrink-0 justify-center"
+                    >
+                        {test.processing ? 'Sending…' : 'Send test email'}
+                    </SecondaryButton>
+                </div>
+                <InputError
+                    message={test.errors.email}
+                    className="break-words"
+                />
+            </form>
+        </Panel>
+    );
+}
+
 function PermissionsForm({
     offices,
     labels,
@@ -1575,6 +2435,8 @@ function PermissionsForm({
 
     return (
         <Panel
+            id="permissions"
+            icon={ShieldCheck}
             title="Office permissions"
             description="Tick what each department office may do. The Head of Department always has everything. Super admins can do everything."
         >
@@ -1670,6 +2532,8 @@ function RolesPanel({
 
     return (
         <Panel
+            id="admins"
+            icon={UserCog}
             title="Super admins"
             description="Department admins are assigned on the Departments page."
         >
@@ -1769,6 +2633,8 @@ function WhatsappForm({
 
     return (
         <Panel
+            id="whatsapp"
+            icon={MessageCircle}
             title="WhatsApp message templates"
             description="Use {name} for the member, {church} for the church name and {password} for a temporary password."
         >
@@ -1822,6 +2688,7 @@ export default function Settings({
     verseToast,
     home,
     paystack,
+    mail,
     offices,
     permissionLabels,
     superAdmins,
@@ -1836,34 +2703,96 @@ export default function Settings({
     verseToast: VerseToastData;
     home: HomeContent;
     paystack: PaystackSettings;
+    mail: MailSettings;
     offices: OfficeRow[];
     permissionLabels: Record<string, string>;
     superAdmins: (Person & { email: string | null })[];
     candidates: Person[];
     currentUserId: number;
 }) {
+    const [tab, setTab] = useState<SectionId>(tabFromHash);
+
+    useEffect(() => {
+        const follow = () => setTab(tabFromHash());
+
+        window.addEventListener('hashchange', follow);
+
+        return () => window.removeEventListener('hashchange', follow);
+    }, []);
+
+    const choose = (id: SectionId) => {
+        setTab(id);
+        window.history.replaceState(window.history.state, '', `#${id}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     return (
         <AdminLayout>
             <Head title="Settings" />
 
-            <h1 className="text-3xl">Settings</h1>
-            <div className="gold-rule mb-6" />
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-700">
+                        Admin
+                    </p>
+                    <h1 className="mt-1 text-3xl sm:text-4xl">Settings</h1>
+                    <p className="mt-2 max-w-xl text-sm text-neutral-600">
+                        Your church details, the public website, services,
+                        permissions, email and payments. Changes in one tab are kept
+                        while you look at another.
+                    </p>
+                </div>
+            </div>
 
-            <div className="max-w-3xl space-y-6">
-                <BrandingForm />
-                <ColorsForm colors={colors} defaults={defaultColors} />
-                <HomepageForm home={home} />
-                <PopupForm popup={popup} />
-                <VerseToastForm toast={verseToast} />
-                <ServicesForm services={services} />
-                <PermissionsForm offices={offices} labels={permissionLabels} />
-                <RolesPanel
-                    superAdmins={superAdmins}
-                    candidates={candidates}
-                    currentUserId={currentUserId}
-                />
-                <WhatsappForm whatsapp={whatsapp} />
-                <PaystackForm paystack={paystack} />
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                <aside className="sticky top-16 z-10 -mx-4 min-w-0 bg-neutral-50/90 px-4 py-2 backdrop-blur lg:top-20 lg:mx-0 lg:self-start lg:rounded-[1.5rem] lg:bg-white lg:p-3 lg:shadow-soft lg:ring-1 lg:ring-neutral-200/70 lg:backdrop-blur-none">
+                    <SectionMenu current={tab} onSelect={choose} />
+                </aside>
+
+                <div className="min-w-0 max-w-4xl">
+                    {(
+                        [
+                            ['church', <BrandingForm />],
+                            [
+                                'colours',
+                                <ColorsForm
+                                    colors={colors}
+                                    defaults={defaultColors}
+                                />,
+                            ],
+                            ['homepage', <HomepageForm home={home} />],
+                            ['popup', <PopupForm popup={popup} />],
+                            ['verses', <VerseToastForm toast={verseToast} />],
+                            ['services', <ServicesForm services={services} />],
+                            [
+                                'permissions',
+                                <PermissionsForm
+                                    offices={offices}
+                                    labels={permissionLabels}
+                                />,
+                            ],
+                            [
+                                'admins',
+                                <RolesPanel
+                                    superAdmins={superAdmins}
+                                    candidates={candidates}
+                                    currentUserId={currentUserId}
+                                />,
+                            ],
+                            ['whatsapp', <WhatsappForm whatsapp={whatsapp} />],
+                            ['email', <MailForm mail={mail} />],
+                            ['payments', <PaystackForm paystack={paystack} />],
+                        ] as [SectionId, ReactNode][]
+                    ).map(([id, panel]) => (
+                        <div
+                            key={id}
+                            hidden={tab !== id}
+                            className={tab === id ? 'animate-fade-up' : ''}
+                        >
+                            {panel}
+                        </div>
+                    ))}
+                </div>
             </div>
         </AdminLayout>
     );

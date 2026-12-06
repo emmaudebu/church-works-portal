@@ -2,37 +2,50 @@ import EmptyState from '@/Components/EmptyState';
 import EventsCalendar, { CalendarEvent } from '@/Components/EventsCalendar';
 import Pagination, { PageLink } from '@/Components/Pagination';
 import PostCard from '@/Components/PostCard';
+import PageHero from '@/Components/Site/PageHero';
 import MemberLayout from '@/Layouts/MemberLayout';
 import { PostCard as PostCardData } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { Newspaper } from 'lucide-react';
 
 const TABS = [
-    { label: 'All', type: null },
-    { label: 'News', type: 'news' },
-    { label: 'Events', type: 'event' },
-    { label: 'Announcements', type: 'announcement' },
+    { label: 'All', type: null, text: 'Everything happening in your department.' },
+    { label: 'News', type: 'news', text: 'Stories and updates from the team.' },
+    { label: 'Events', type: 'event', text: 'See what is coming up and add it to your calendar.' },
+    { label: 'Announcements', type: 'announcement', text: 'Important notices for members.' },
 ];
 
 export default function Feed({
     type,
     posts,
     calendar,
+    heroImages,
 }: {
     type: string | null;
+    heroImages: string[];
     posts: { data: PostCardData[]; links: PageLink[] };
     calendar: CalendarEvent[];
 }) {
+    const current = TABS.findIndex((tab) => tab.type === type);
+
     return (
         <MemberLayout wide>
             <Head title="News & Events" />
 
-            <h1 className="text-3xl">News &amp; Events</h1>
-            <div className="gold-rule mb-4" />
+            <PageHero
+                compact
+                image={heroImages[Math.max(0, current) % heroImages.length]}
+                eyebrow={current > 0 ? 'News & Events' : 'Your department'}
+                title={
+                    current > 0 ? TABS[current].label : 'News & Events'
+                }
+            >
+                <p className="mt-3">{TABS[Math.max(0, current)].text}</p>
+            </PageHero>
 
             <nav
                 aria-label="Post types"
-                className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1"
+                className="-mx-4 mb-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1"
             >
                 {TABS.map((tab) => (
                     <Link

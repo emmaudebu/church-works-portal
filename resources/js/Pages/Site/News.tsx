@@ -10,30 +10,30 @@ import { Newspaper } from 'lucide-react';
 
 const PAGES: Record<
     string,
-    { title: string; eyebrow: string; image: string; text: string }
+    { title: string; eyebrow: string; picture: number; text: string }
 > = {
     all: {
+        picture: 0,
         title: 'News, Events and Announcements',
         eyebrow: "What's happening",
-        image: '/images/site/gathering.jpg',
         text: 'Everything happening across the department.',
     },
     news: {
+        picture: 1,
         title: 'News',
         eyebrow: 'Latest stories',
-        image: '/images/site/congregation.jpg',
         text: 'Stories and updates from across our departments.',
     },
     event: {
+        picture: 2,
         title: 'Events',
         eyebrow: 'Dates for your diary',
-        image: '/images/site/stage.jpg',
         text: 'See what is coming up and add it to your calendar.',
     },
     announcement: {
+        picture: 3,
         title: 'Announcements',
         eyebrow: 'For the team',
-        image: '/images/site/sunrise.jpg',
         text: 'Important notices for members.',
     },
 };
@@ -49,8 +49,10 @@ export default function News({
     type,
     posts,
     calendar,
+    heroImages,
 }: {
     type: string | null;
+    heroImages: string[];
     posts: { data: PostCardData[]; links: PageLink[]; current_page: number };
     calendar: CalendarEvent[];
 }) {
@@ -62,18 +64,19 @@ export default function News({
             <Head title={page.title} />
 
             <PageHero
-                image={page.image}
+                image={heroImages[page.picture % heroImages.length]}
                 eyebrow={page.eyebrow}
                 title={page.title}
             >
-                <p className="mt-4 max-w-xl text-lg">{page.text}</p>
+                <p className="mt-5 text-lg">{page.text}</p>
             </PageHero>
 
-            <section className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+            <section className="mx-auto max-w-7xl px-4 pb-8 pt-10 md:px-8">
                 <nav
                     aria-label="Post types"
-                    className="mb-8 flex gap-2 overflow-x-auto pb-1"
+                    className="reveal mb-10 flex justify-center"
                 >
+                    <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-soft ring-1 ring-neutral-200">
                     {TABS.map((tab) => (
                         <Link
                             key={tab.label}
@@ -84,10 +87,10 @@ export default function News({
                             aria-current={
                                 type === tab.type ? 'page' : undefined
                             }
-                            className={`shrink-0 rounded-full px-5 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 ${
+                            className={`shrink-0 rounded-full px-5 py-2 text-sm font-medium transition duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 ${
                                 type === tab.type
-                                    ? 'bg-primary-700 text-white'
-                                    : 'bg-neutral-50 text-neutral-600'
+                                    ? 'bg-charcoal-900 text-white'
+                                    : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
                             }`}
                         >
                             {tab.label}
@@ -96,6 +99,7 @@ export default function News({
                                 ' (login)'}
                         </Link>
                     ))}
+                    </div>
                 </nav>
 
                 {type === 'event' && (

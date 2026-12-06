@@ -1,14 +1,17 @@
 import {
+    Camera,
+    Clapperboard,
     Laptop,
     Lightbulb,
     LucideIcon,
+    Palette,
     Projector,
     Video,
     Volume2,
     Wrench,
 } from 'lucide-react';
 
-const KNOWN_UNITS: Record<string, { icon: LucideIcon; text: string }> = {
+export const KNOWN_UNITS: Record<string, { icon: LucideIcon; text: string }> = {
     sound: {
         icon: Volume2,
         text: 'Keeps every word and every note clear, from the mixing desk to the last row.',
@@ -29,11 +32,24 @@ const KNOWN_UNITS: Record<string, { icon: LucideIcon; text: string }> = {
         icon: Laptop,
         text: 'Prepares and runs the computers that every service depends on.',
     },
+    'graphic designing': {
+        icon: Palette,
+        text: 'Makes the visuals, announcements and slide graphics for worship.',
+    },
+    photographying: {
+        icon: Camera,
+        text: 'Captures fellowship moments and the milestones of the ministry.',
+    },
+    videographing: {
+        icon: Clapperboard,
+        text: 'Runs the auditorium cameras and the video switching.',
+    },
 };
 
+/** Every unit as a card: icon, name and what it does, for dark backgrounds. */
 export default function UnitGrid({ units }: { units: string[] }) {
     return (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {units.map((unit) => {
                 const known = KNOWN_UNITS[unit.toLowerCase()];
                 const Icon = known?.icon ?? Wrench;
@@ -41,17 +57,18 @@ export default function UnitGrid({ units }: { units: string[] }) {
                 return (
                     <li
                         key={unit}
-                        className="reveal group rounded-2xl border border-white/10 bg-white/5 p-6 transition duration-300 hover:-translate-y-1 hover:border-gold-500/60"
+                        className="reveal group flex flex-col gap-3 rounded-[1.25rem] border border-obsidian-700 bg-obsidian-800 p-5 transition-colors duration-150 hover:border-gold-300/60"
                     >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-700 text-gold-300 ring-4 ring-gold-500/20 transition group-hover:ring-gold-500/50">
-                            <Icon
-                                size={22}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                            />
-                        </span>
-                        <h3 className="mt-4 text-xl text-white">{unit}</h3>
-                        <p className="mt-2 text-sm text-silver-300">
+                        <Icon
+                            size={22}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                            className="text-gold-300 transition-transform duration-300 group-hover:-rotate-6"
+                        />
+                        <h3 className="font-body text-base font-semibold text-white">
+                            {unit}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-white/70">
                             {known?.text ??
                                 'Part of the team that keeps every service running.'}
                         </p>

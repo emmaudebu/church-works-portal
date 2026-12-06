@@ -9,6 +9,7 @@ use App\Support\PaymentReceipt;
 use App\Support\PaymentReviews;
 use App\Support\Settings;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -61,10 +62,12 @@ class HandleInertiaRequests extends Middleware
             'branding' => fn () => Settings::branding(),
             'popup' => fn () => Settings::publicPopup(),
             'verseToast' => fn () => Settings::publicVerseToast(),
+            'heroOverlay' => fn () => Settings::heroOverlay(),
             'pendingReceipts' => fn () => $request->user()?->isAdmin() && $request->user()->canDo('approve_payments')
                 ? PaymentReviews::count($request->user())
                 : 0,
             'receiptReady' => fn () => $request->user() ? PaymentReceipt::waiting($request->user()) : null,
+            'notifications' => fn () => $request->user() ? $this->notifications($request) : null,
             'whatsappTemplates' => fn () => $request->user()?->isAdmin() ? Settings::whatsapp() : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
@@ -72,6 +75,29 @@ class HandleInertiaRequests extends Middleware
             ],
             'departmentContext' => fn () => $this->departmentContext($request),
             'singleDepartment' => fn () => Department::single()?->only(['name', 'slug']),
+        ];
+    }
+
+    /**
+     * The newest notifications for the bell in the top bar.
+     *
+     * @return array{unread: int, recent: array<int, array{id: string, title: string, body: string, time: string, read: bool}>}
+     */
+    protected function notifications(Request $request): array
+    {
+        $user = $request->user();
+
+        return [
+            'unread' => $user->unreadNotifications()->count(),
+            'recent' => $user->notifications()->limit(10)->get()
+                ->map(fn (DatabaseNotification $notification) => [
+                    'id' => $notification->id,
+                    'title' => $notification->data['title'] ?? 'Update',
+                    'body' => $notification->data['body'] ?? '',
+                    'time' => $notification->created_at->diffForHumans(short: true),
+                    'read' => $notification->read_at !== null,
+                ])
+                ->all(),
         ];
     }
 
