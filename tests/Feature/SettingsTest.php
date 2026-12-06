@@ -218,6 +218,8 @@ test('past services survive changes to the recurring list', function () {
 });
 
 test('every recurring service can be removed', function () {
+    $this->travelTo('2026-11-03 10:00:00');
+
     $this->actingAs($this->superAdmin)->put(route('admin.settings.services'), recurring())->assertSessionHasNoErrors();
 
     ServiceGenerator::generate();

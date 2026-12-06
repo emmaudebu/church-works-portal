@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
+    $this->travelTo('2026-11-03 10:00:00');
+
     $this->seed([RoleSeeder::class, DepartmentSeeder::class]);
 
     Storage::fake('public');
