@@ -6,6 +6,7 @@ import BestMemberSpotlight, {
 } from '@/Components/Site/BestMemberSpotlight';
 import Countdown from '@/Components/Site/Countdown';
 import HeroSlider from '@/Components/Site/HeroSlider';
+import PictureSlider from '@/Components/Site/PictureSlider';
 import PostShowcase from '@/Components/Site/PostShowcase';
 import SectionHeading from '@/Components/Site/SectionHeading';
 import UnitGrid from '@/Components/Site/UnitGrid';
@@ -399,25 +400,26 @@ export default function Welcome({
                         </div>
 
                         <div className="reveal group relative min-h-[22.5rem] overflow-hidden rounded-3xl border border-line bg-obsidian-900 lg:col-span-6">
-                            <img
-                                src={home.welcome.image}
-                                srcSet={photoSrcSet(home.welcome.image)}
+                            <PictureSlider
+                                pictures={home.welcome.pictures}
+                                label="Pictures of the team"
                                 sizes="(min-width: 1024px) 50vw, 100vw"
-                                alt=""
-                                loading="lazy"
-                                className="absolute inset-0 h-full w-full object-cover object-[50%_28%] transition duration-700 group-hover:scale-105"
-                            />
-                            <div
-                                aria-hidden="true"
-                                className="absolute inset-0"
-                                style={{
-                                    backgroundColor: home.welcome.overlay_color,
-                                    opacity: home.welcome.overlay_opacity / 100,
-                                }}
-                            />
-                            <p className="absolute bottom-5 left-5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-neutral-900">
-                                Behind every service
-                            </p>
+                                className="object-[50%_28%] group-hover:scale-105"
+                            >
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0"
+                                    style={{
+                                        backgroundColor:
+                                            home.welcome.overlay_color,
+                                        opacity:
+                                            home.welcome.overlay_opacity / 100,
+                                    }}
+                                />
+                                <p className="absolute bottom-5 left-5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-neutral-900">
+                                    Behind every service
+                                </p>
+                            </PictureSlider>
                         </div>
                     </div>
                 </section>

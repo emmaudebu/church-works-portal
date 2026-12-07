@@ -209,6 +209,9 @@ class SettingsController extends Controller
             'welcome.button_link' => ['required', 'string', 'max:500', $this->safeLink()],
             'welcome.image' => $picture,
             'welcome.small_image' => $picture,
+            'welcome.more_images' => ['nullable', 'array', 'max:'.Settings::MORE_WELCOME_IMAGES],
+            'welcome.more_images.*.keep' => ['nullable', 'string'],
+            'welcome.more_images.*.image' => $picture,
             'welcome.overlay_color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'welcome.overlay_opacity' => ['required', 'integer', 'min:0', 'max:100'],
             'units.eyebrow' => ['nullable', 'string', 'max:50'],
@@ -227,7 +230,7 @@ class SettingsController extends Controller
             'join.steps.*.title' => ['required', 'string', 'max:80'],
             'join.steps.*.text' => ['required', 'string', 'max:300'],
             'join.steps.*.image' => $picture,
-            ...MediaLibrary::rules('slides.*.image', 'welcome.image', 'welcome.small_image', 'units.image', 'join.steps.*.image'),
+            ...MediaLibrary::rules('slides.*.image', 'welcome.image', 'welcome.small_image', 'welcome.more_images.*.image', 'units.image', 'join.steps.*.image'),
         ]);
 
         $current = Settings::home();
@@ -249,10 +252,17 @@ class SettingsController extends Controller
             ];
         })->values()->all();
 
+        $keptWelcomeImages = collect($current['welcome']['more_images'])->keyBy(fn (string $path) => Settings::imageUrl($path));
+
         $welcome = [
-            ...collect($validated['welcome'])->except(['image', 'small_image', 'image_media', 'small_image_media', 'overlay_color', 'overlay_opacity'])->map(fn ($value) => $value ?? '')->all(),
+            ...collect($validated['welcome'])->except(['image', 'small_image', 'image_media', 'small_image_media', 'more_images', 'overlay_color', 'overlay_opacity'])->map(fn ($value) => $value ?? '')->all(),
             'image' => MediaLibrary::resolve($request, 'welcome.image', $current['welcome']['image']),
             'small_image' => MediaLibrary::resolve($request, 'welcome.small_image', $current['welcome']['small_image']),
+            'more_images' => collect($validated['welcome']['more_images'] ?? [])
+                ->map(fn (array $item, int $index) => MediaLibrary::resolve($request, "welcome.more_images.{$index}.image", $keptWelcomeImages->get($item['keep'] ?? '')))
+                ->filter()
+                ->values()
+                ->all(),
             'overlay_color' => strtoupper($validated['welcome']['overlay_color']),
             'overlay_opacity' => (int) $validated['welcome']['overlay_opacity'],
         ];

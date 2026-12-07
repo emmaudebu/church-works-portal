@@ -101,6 +101,9 @@ class Settings
 
     public const HERO_HEIGHTS = ['photo', 'screen', 'custom'];
 
+    /** How many pictures the welcome section can slide through besides its own. */
+    public const MORE_WELCOME_IMAGES = 5;
+
     public const DEFAULT_HOME = [
         'hero' => [
             'width' => 'wide',
@@ -146,6 +149,7 @@ class Settings
             'button_link' => '/departments',
             'image' => '/images/site/cross.jpg',
             'small_image' => '/images/site/surrender.jpg',
+            'more_images' => [],
             'overlay_color' => '#1A1A1A',
             'overlay_opacity' => 0,
         ],
@@ -322,7 +326,7 @@ class Settings
     }
 
     /**
-     * @return array{hero: array{width: string, height: string, custom_height: int, overlay_color: string, overlay_opacity: int, title_size: int, text_size: int}, slides: array<int, array<string, string>>, welcome: array<string, string>, units: array<string, mixed>, join: array<string, mixed>}
+     * @return array{hero: array{width: string, height: string, custom_height: int, overlay_color: string, overlay_opacity: int, title_size: int, text_size: int}, slides: array<int, array<string, string>>, welcome: array<string, mixed>, units: array<string, mixed>, join: array<string, mixed>}
      */
     public static function home(): array
     {
@@ -364,6 +368,8 @@ class Settings
                 ...$home['welcome'],
                 'image' => self::imageUrl($home['welcome']['image']),
                 'small_image' => self::imageUrl($home['welcome']['small_image']),
+                'more_images' => array_map(self::imageUrl(...), $home['welcome']['more_images']),
+                'pictures' => self::welcomePictures($home),
             ],
             'units' => [
                 ...$home['units'],
@@ -396,7 +402,27 @@ class Settings
         ])));
     }
 
-    private static function imageUrl(string $path): string
+    /**
+     * The pictures the welcome section slides through: its own picture and
+     * the extra ones chosen for it, or the hero pictures until there are any.
+     *
+     * @param  array<string, mixed>  $home
+     * @return list<string>
+     */
+    private static function welcomePictures(array $home): array
+    {
+        $welcome = $home['welcome'];
+        $others = $welcome['more_images'] !== []
+            ? $welcome['more_images']
+            : [...array_column($home['slides'], 'image'), $welcome['small_image']];
+
+        return array_values(array_unique(array_map(self::imageUrl(...), [$welcome['image'], ...$others])));
+    }
+
+    /**
+     * A saved picture's address. Built-in pictures already start with a slash.
+     */
+    public static function imageUrl(string $path): string
     {
         return str_starts_with($path, '/') ? $path : Storage::disk('public')->url($path);
     }

@@ -645,6 +645,16 @@ type SlideForm = Omit<HomeSlide, 'id' | 'image'> & {
     image_media: number | null;
 };
 
+/** An extra welcome picture: one already saved (`keep`) or a new choice. */
+type WelcomePictureForm = {
+    keep: string | null;
+    preview: string | null;
+    image: File | null;
+    image_media: number | null;
+};
+
+const MORE_WELCOME_IMAGES = 5;
+
 type JoinStepForm = Omit<JoinStep, 'image'> & {
     preview: string;
     image: File | null;
@@ -657,11 +667,15 @@ function HomepageForm({ home }: { home: HomeContent }) {
     const form = useForm<{
         hero: HeroSettings;
         slides: SlideForm[];
-        welcome: Omit<HomeContent['welcome'], 'image' | 'small_image'> & {
+        welcome: Omit<
+            HomeContent['welcome'],
+            'image' | 'small_image' | 'more_images' | 'pictures'
+        > & {
             image: File | null;
             image_media: number | null;
             small_image: File | null;
             small_image_media: number | null;
+            more_images: WelcomePictureForm[];
         };
         units: Omit<HomeContent['units'], 'image'> & {
             image: File | null;
@@ -683,6 +697,12 @@ function HomepageForm({ home }: { home: HomeContent }) {
             image_media: null,
             small_image: null,
             small_image_media: null,
+            more_images: home.welcome.more_images.map((url) => ({
+                keep: url,
+                preview: url,
+                image: null,
+                image_media: null,
+            })),
         },
         units: {
             ...home.units,
@@ -747,6 +767,23 @@ function HomepageForm({ home }: { home: HomeContent }) {
         setPreviews({ ...previews, [field]: choice.preview ?? '' });
     };
 
+    const changeWelcomePictures = (more_images: WelcomePictureForm[]) =>
+        form.setData('welcome', { ...form.data.welcome, more_images });
+
+    const pickWelcomePicture = (index: number, choice: MediaChoice) =>
+        changeWelcomePictures(
+            form.data.welcome.more_images.map((picture, position) =>
+                position === index
+                    ? {
+                          keep: null,
+                          preview: choice.preview,
+                          image: choice.file,
+                          image_media: choice.mediaId,
+                      }
+                    : picture,
+            ),
+        );
+
     const changeHero = (changes: Partial<HeroSettings>) =>
         form.setData('hero', { ...form.data.hero, ...changes });
 
@@ -790,6 +827,16 @@ function HomepageForm({ home }: { home: HomeContent }) {
 
         form.transform((data) => ({
             ...data,
+            welcome: {
+                ...data.welcome,
+                more_images: data.welcome.more_images.map(
+                    ({ preview, ...picture }) => {
+                        void preview;
+
+                        return picture;
+                    },
+                ),
+            },
             slides: data.slides.map(({ preview, ...slide }) => {
                 void preview;
 
@@ -1165,6 +1212,83 @@ function HomepageForm({ home }: { home: HomeContent }) {
                             }
                             error={errors['welcome.small_image']}
                         />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium">Slider pictures</p>
+                        <p className="mt-1 text-xs text-neutral-600">
+                            The welcome picture slides through these. Until you
+                            add some, it uses the hero slider pictures.
+                        </p>
+                        {form.data.welcome.more_images.length > 0 && (
+                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                {form.data.welcome.more_images.map(
+                                    (picture, index) => (
+                                        <div
+                                            key={picture.keep ?? `new-${index}`}
+                                            className="space-y-2 rounded-lg bg-neutral-50 p-3"
+                                        >
+                                            <MediaField
+                                                id={`welcome-more-${index}`}
+                                                label={`Slider picture ${index + 1}`}
+                                                preview={picture.preview}
+                                                onChange={(choice) =>
+                                                    pickWelcomePicture(
+                                                        index,
+                                                        choice,
+                                                    )
+                                                }
+                                                error={
+                                                    errors[
+                                                        `welcome.more_images.${index}.image`
+                                                    ] ??
+                                                    errors[
+                                                        `welcome.more_images.${index}.image_media`
+                                                    ]
+                                                }
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    changeWelcomePictures(
+                                                        form.data.welcome.more_images.filter(
+                                                            (_, position) =>
+                                                                position !==
+                                                                index,
+                                                        ),
+                                                    )
+                                                }
+                                                className="text-sm text-danger underline focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                                            >
+                                                Remove this picture
+                                            </button>
+                                        </div>
+                                    ),
+                                )}
+                            </div>
+                        )}
+                        <InputError
+                            message={errors['welcome.more_images']}
+                            className="mt-2"
+                        />
+                        {form.data.welcome.more_images.length <
+                            MORE_WELCOME_IMAGES && (
+                            <SecondaryButton
+                                onClick={() =>
+                                    changeWelcomePictures([
+                                        ...form.data.welcome.more_images,
+                                        {
+                                            keep: null,
+                                            preview: null,
+                                            image: null,
+                                            image_media: null,
+                                        },
+                                    ])
+                                }
+                                className="mt-3"
+                            >
+                                Add a slider picture
+                            </SecondaryButton>
+                        )}
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-3">

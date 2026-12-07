@@ -4,6 +4,7 @@ use App\Models\Attendance;
 use App\Models\Department;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\MediaLibrary;
 use App\Support\ServiceGenerator;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
@@ -380,6 +381,65 @@ test('the welcome picture starts without a shade and can be given one', function
     $this->get('/')->assertInertia(fn (Assert $page) => $page
         ->where('home.welcome.overlay_color', '#B81C19')
         ->where('home.welcome.overlay_opacity', 30));
+});
+
+test('the welcome picture slides through the hero pictures until it has its own', function () {
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.welcome.more_images', [])
+        ->where('home.welcome.pictures', [
+            '/images/site/cross.jpg',
+            '/images/site/worship.jpg',
+            '/images/site/congregation.jpg',
+            '/images/site/stage.jpg',
+            '/images/site/surrender.jpg',
+        ]));
+});
+
+test('slider pictures can be added, kept and removed, and stay in the library', function () {
+    $welcome = homeSettings()['welcome'];
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['welcome' => [
+        ...$welcome,
+        'more_images' => [
+            ['image' => UploadedFile::fake()->image('desk.jpg', 1200, 800)],
+            ['image' => UploadedFile::fake()->image('camera.jpg', 1200, 800)],
+        ],
+    ]]))->assertSessionHasNoErrors();
+
+    [$desk, $camera] = Settings::home()['welcome']['more_images'];
+
+    expect(MediaLibrary::usages($camera))->toContain('Homepage welcome slider picture 2');
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('home.welcome.pictures', [
+            '/images/site/cross.jpg',
+            Storage::disk('public')->url($desk),
+            Storage::disk('public')->url($camera),
+        ]));
+
+    $this->post(route('admin.settings.home'), homeSettings(['welcome' => [
+        ...$welcome,
+        'more_images' => [['keep' => Storage::disk('public')->url($camera)]],
+    ]]))->assertSessionHasNoErrors();
+
+    expect(Settings::home()['welcome']['more_images'])->toBe([$camera]);
+    Storage::disk('public')->assertExists($desk);
+});
+
+test('a slider picture can only be kept if it is already in the slider', function () {
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['welcome' => [
+        ...homeSettings()['welcome'],
+        'more_images' => [['keep' => '/storage/../../.env']],
+    ]]))->assertSessionHasNoErrors();
+
+    expect(Settings::home()['welcome']['more_images'])->toBe([]);
+});
+
+test('the welcome slider takes at most five extra pictures', function () {
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings(['welcome' => [
+        ...homeSettings()['welcome'],
+        'more_images' => array_fill(0, 6, ['keep' => null]),
+    ]]))->assertSessionHasErrors('welcome.more_images');
 });
 
 test('the welcome shade needs a colour and an opacity from 0 to 100', function (array $overlay, string $error) {
