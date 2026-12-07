@@ -199,7 +199,7 @@ export default function Department({
 
                         {active && (
                             <aside
-                                className="animate-fade-up rounded-[1.75rem] border border-white/15 bg-white/10 p-4 backdrop-blur-xl md:p-5"
+                                className="hidden animate-fade-up rounded-[1.75rem] border border-white/15 bg-white/10 p-5 backdrop-blur-xl md:block"
                                 style={{ animationDelay: '500ms' }}
                             >
                                 <p className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
@@ -227,7 +227,7 @@ export default function Department({
                                                 />
                                                 {stat.label}
                                             </dt>
-                                            <dd className="mt-1 font-serif text-2xl tabular-nums md:text-3xl">
+                                            <dd className="mt-1 font-serif text-3xl tabular-nums">
                                                 <CountUp value={stat.value} />
                                             </dd>
                                         </div>
