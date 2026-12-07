@@ -166,6 +166,33 @@
     }
 }
 
+/* The "join the team" drawings: a code being scanned, and cards bobbing gently. */
+@keyframes illo-scan {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(68px);
+    }
+}
+
+@keyframes illo-float {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-5px);
+    }
+}
+
+.illo-scan {
+    animation: illo-scan 1.1s ease-in-out infinite alternate;
+}
+
+.illo-float {
+    animation: illo-float 2.8s ease-in-out infinite alternate;
+}
+
 /* Only hidden once the scroll observer is running, so nothing can get stuck. */
 .js-reveal .reveal:not(.is-visible) {
     opacity: 0;
