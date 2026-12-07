@@ -20,6 +20,15 @@ type Row = Department & {
     people_count: number;
 };
 
+type HeroPictureForm = {
+    keep: string | null;
+    preview: string | null;
+    image: File | null;
+    image_media: number | null;
+};
+
+const HERO_IMAGES = 5;
+
 const fieldClass =
     'mt-1 block w-full rounded-lg border-neutral-200 text-sm focus:border-primary-700 focus:ring-primary-700';
 
@@ -175,6 +184,8 @@ function DepartmentRow({
         about_image_media: number | null;
         about_small_image: File | null;
         about_small_image_media: number | null;
+        hero_slides: boolean;
+        hero_images: HeroPictureForm[];
     }>({
         name: department.name,
         icon: department.icon ?? 'building',
@@ -189,6 +200,13 @@ function DepartmentRow({
         about_image_media: null,
         about_small_image: null,
         about_small_image_media: null,
+        hero_slides: department.hero_slides,
+        hero_images: department.hero_images.map((url) => ({
+            keep: url,
+            preview: url,
+            image: null,
+            image_media: null,
+        })),
     });
 
     const [previews, setPreviews] = useState({
@@ -208,6 +226,32 @@ function DepartmentRow({
         });
         setPreviews({ ...previews, [field]: choice.preview });
     };
+
+    const changeHeroPictures = (hero_images: HeroPictureForm[]) =>
+        page.setData('hero_images', hero_images);
+
+    const pickHeroPicture = (index: number, choice: MediaChoice) =>
+        changeHeroPictures(
+            page.data.hero_images.map((picture, position) =>
+                position === index
+                    ? {
+                          keep: null,
+                          preview: choice.preview,
+                          image: choice.file,
+                          image_media: choice.mediaId,
+                      }
+                    : picture,
+            ),
+        );
+
+    page.transform((data) => ({
+        ...data,
+        hero_images: data.hero_images.map(({ preview, ...picture }) => {
+            void preview;
+
+            return picture;
+        }),
+    }));
 
     const savePage: FormEventHandler = (e) => {
         e.preventDefault();
@@ -272,6 +316,101 @@ function DepartmentRow({
                     onChange={(choice) => pick('image', choice)}
                     error={page.errors.image}
                 />
+                <div className="space-y-3 rounded-lg bg-neutral-50 p-3">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            checked={page.data.hero_slides}
+                            onChange={(e) =>
+                                page.setData('hero_slides', e.target.checked)
+                            }
+                            className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700"
+                        />
+                        Slide through pictures in the banner
+                    </label>
+                    {page.data.hero_slides ? (
+                        <>
+                            <p className="text-xs text-neutral-600">
+                                The banner picture comes first, then these.
+                                Until you add some, it uses the About us
+                                pictures and the newest gallery pictures.
+                            </p>
+                            {page.data.hero_images.length > 0 && (
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    {page.data.hero_images.map(
+                                        (picture, index) => (
+                                            <div
+                                                key={
+                                                    picture.keep ??
+                                                    `new-${index}`
+                                                }
+                                                className="space-y-2 rounded-lg bg-white p-3"
+                                            >
+                                                <MediaField
+                                                    id={`hero-${department.id}-${index}`}
+                                                    label={`Slide picture ${index + 1}`}
+                                                    preview={picture.preview}
+                                                    onChange={(choice) =>
+                                                        pickHeroPicture(
+                                                            index,
+                                                            choice,
+                                                        )
+                                                    }
+                                                    error={
+                                                        page.errors[
+                                                            `hero_images.${index}.image` as keyof typeof page.errors
+                                                        ] ??
+                                                        page.errors[
+                                                            `hero_images.${index}.image_media` as keyof typeof page.errors
+                                                        ]
+                                                    }
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        changeHeroPictures(
+                                                            page.data.hero_images.filter(
+                                                                (_, position) =>
+                                                                    position !==
+                                                                    index,
+                                                            ),
+                                                        )
+                                                    }
+                                                    className="text-sm text-danger underline focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                                                >
+                                                    Remove this picture
+                                                </button>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            )}
+                            <InputError message={page.errors.hero_images} />
+                            {page.data.hero_images.length < HERO_IMAGES && (
+                                <SecondaryButton
+                                    onClick={() =>
+                                        changeHeroPictures([
+                                            ...page.data.hero_images,
+                                            {
+                                                keep: null,
+                                                preview: null,
+                                                image: null,
+                                                image_media: null,
+                                            },
+                                        ])
+                                    }
+                                >
+                                    Add a slide picture
+                                </SecondaryButton>
+                            )}
+                        </>
+                    ) : (
+                        <p className="text-xs text-neutral-600">
+                            The banner shows only the banner picture above.
+                        </p>
+                    )}
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                         <InputLabel

@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\CurrentDepartment;
+use App\Support\MediaLibrary;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
@@ -322,6 +323,68 @@ test('a new about picture replaces only its own, and the old one stays in the li
     expect($this->technical->fresh()->about_image)->not->toBe($this->technical->about_image)
         ->and($this->technical->fresh()->about_small_image)->toBe($this->technical->about_small_image);
     Storage::disk('public')->assertExists([$this->technical->about_image, $this->technical->fresh()->about_image, $this->technical->about_small_image]);
+});
+
+test('banner slide pictures can be added, kept and removed, and stay in the library', function () {
+    Storage::fake('public');
+
+    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+
+    $this->actingAs($head)->post(route('admin.departments.page', $this->technical), [
+        'hero_images' => [
+            ['image' => UploadedFile::fake()->image('desk.jpg', 1200, 800)],
+            ['image' => UploadedFile::fake()->image('camera.jpg', 1200, 800)],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    [$desk, $camera] = $this->technical->fresh()->hero_images;
+
+    expect(MediaLibrary::usages($camera))->toContain('Technical Department page');
+
+    $this->get(route('departments.show', $this->technical))->assertInertia(fn (Assert $page) => $page
+        ->where('department.hero_slides', true)
+        ->where('department.hero_images', [
+            Storage::disk('public')->url($desk),
+            Storage::disk('public')->url($camera),
+        ]));
+
+    $this->post(route('admin.departments.page', $this->technical), [
+        'hero_images' => [['keep' => Storage::disk('public')->url($camera)]],
+    ])->assertSessionHasNoErrors();
+
+    expect($this->technical->fresh()->hero_images)->toBe([$camera]);
+    Storage::disk('public')->assertExists($desk);
+});
+
+test('the banner slides can be turned off and stay off when the page is saved again', function () {
+    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+
+    $this->actingAs($head)->post(route('admin.departments.page', $this->technical), ['hero_slides' => '0'])
+        ->assertSessionHasNoErrors();
+
+    $this->post(route('admin.departments.page', $this->technical), ['about' => 'Edited']);
+
+    expect($this->technical->fresh()->hero_slides)->toBeFalse();
+    $this->get(route('departments.show', $this->technical))->assertInertia(fn (Assert $page) => $page
+        ->where('department.hero_slides', false));
+});
+
+test('a banner slide picture can only be kept if it is already in the slides', function () {
+    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+
+    $this->actingAs($head)->post(route('admin.departments.page', $this->technical), [
+        'hero_images' => [['keep' => '/storage/../../.env']],
+    ])->assertSessionHasNoErrors();
+
+    expect($this->technical->fresh()->hero_images)->toBe([]);
+});
+
+test('the banner takes at most five slide pictures', function () {
+    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+
+    $this->actingAs($head)->post(route('admin.departments.page', $this->technical), [
+        'hero_images' => array_fill(0, 6, ['keep' => 'x']),
+    ])->assertSessionHasErrors('hero_images');
 });
 
 test('deleting a department leaves its pictures in the media library', function () {

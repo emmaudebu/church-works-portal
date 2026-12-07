@@ -156,7 +156,8 @@ class MediaLibrary
 
         Department::where(fn ($departments) => $departments->where('image', $path)
             ->orWhere('about_image', $path)
-            ->orWhere('about_small_image', $path))
+            ->orWhere('about_small_image', $path)
+            ->orWhereJsonContains('hero_images', $path))
             ->pluck('name')
             ->each(function (string $name) use (&$places) {
                 $places[] = "{$name} page";

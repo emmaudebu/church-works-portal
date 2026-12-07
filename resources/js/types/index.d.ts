@@ -31,6 +31,8 @@ export interface Department {
     image_url: string;
     about_image_url: string | null;
     about_small_image_url: string | null;
+    hero_slides: boolean;
+    hero_images: string[];
 }
 
 export interface DepartmentContext {

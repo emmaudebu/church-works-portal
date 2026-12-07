@@ -118,14 +118,23 @@ export default function Department({
 
     const current = useScrollSpy(sections.map((section) => section.id));
 
+    /**
+     * With slides off, only the banner. Otherwise the banner and the pictures
+     * chosen for the slides, or the About and newest gallery pictures until
+     * some are chosen.
+     */
     const heroImages = [
         ...new Set(
-            [
-                department.image_url,
-                department.about_image_url,
-                department.about_small_image_url,
-                ...gallery.slice(0, 3).map((image) => image.url),
-            ].filter((url): url is string => !!url),
+            !department.hero_slides
+                ? [department.image_url]
+                : department.hero_images.length > 0
+                  ? [department.image_url, ...department.hero_images]
+                  : [
+                        department.image_url,
+                        department.about_image_url,
+                        department.about_small_image_url,
+                        ...gallery.slice(0, 3).map((image) => image.url),
+                    ].filter((url): url is string => !!url),
         ),
     ];
     const [heroIndex, setHeroIndex] = useState(0);

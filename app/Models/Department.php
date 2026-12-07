@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'slug', 'icon', 'description', 'image', 'about', 'about_label', 'about_title', 'about_accent', 'about_image', 'about_small_image', 'bank_name', 'account_number', 'account_name', 'status'])]
+#[Fillable(['name', 'slug', 'icon', 'description', 'image', 'about', 'about_label', 'about_title', 'about_accent', 'about_image', 'about_small_image', 'hero_slides', 'hero_images', 'bank_name', 'account_number', 'account_name', 'status'])]
 class Department extends Model
 {
     /** @use HasFactory<DepartmentFactory> */
@@ -25,6 +25,31 @@ class Department extends Model
      * Pictures for departments that have not uploaded their own.
      */
     private const FALLBACK_IMAGES = ['gathering', 'stage', 'praise', 'auditorium', 'worship'];
+
+    /** How many pictures the page banner can slide through besides the banner itself. */
+    public const HERO_IMAGES = 5;
+
+    /**
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'hero_slides' => true,
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'hero_slides' => 'boolean',
+            'hero_images' => 'array',
+        ];
+    }
 
     /**
      * The only active department, or null once there are several.
@@ -70,6 +95,8 @@ class Department extends Model
             'image_url' => $this->imageUrl(),
             'about_image_url' => $this->about_image ? Storage::disk('public')->url($this->about_image) : null,
             'about_small_image_url' => $this->about_small_image ? Storage::disk('public')->url($this->about_small_image) : null,
+            'hero_slides' => $this->hero_slides,
+            'hero_images' => array_map(fn (string $path) => Storage::disk('public')->url($path), $this->hero_images ?? []),
         ];
     }
 
