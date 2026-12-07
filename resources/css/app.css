@@ -84,18 +84,7 @@
     animation: scan-line 2s ease-in-out infinite alternate;
 }
 
-/* Hero pictures: the new one wipes in over the last, then keeps drifting. */
-@keyframes hero-wipe {
-    from {
-        clip-path: inset(0 0 0 100%);
-        transform: scale(1.04);
-    }
-    to {
-        clip-path: inset(0 0 0 0);
-        transform: scale(1);
-    }
-}
-
+/* A single hero picture drifting slowly closer. */
 @keyframes hero-drift {
     from {
         transform: scale(1);
@@ -103,10 +92,6 @@
     to {
         transform: scale(1.03);
     }
-}
-
-.hero-wipe {
-    animation: hero-wipe 1.3s cubic-bezier(0.77, 0, 0.18, 1) both;
 }
 
 .hero-drift {

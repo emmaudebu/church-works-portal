@@ -3,6 +3,7 @@ import { photoSrcSet } from '@/lib/photos';
 import { PropsWithChildren, useEffect, useState } from 'react';
 
 const PICTURE_MS = 5000;
+const FADE_MS = 1000;
 
 /**
  * Pictures that fade from one to the next, with dots to jump between them.
@@ -48,6 +49,22 @@ export default function PictureSlider({
         return () => clearInterval(timer);
     }, [pictures.length, shown.current]);
 
+    // Once the fade is over, the picture underneath goes back to waiting its
+    // turn, so with only two pictures the next change still fades.
+    useEffect(() => {
+        if (shown.previous === shown.current) {
+            return;
+        }
+
+        const timer = setTimeout(
+            () =>
+                setShown((state) => ({ ...state, previous: state.current })),
+            FADE_MS,
+        );
+
+        return () => clearTimeout(timer);
+    }, [shown]);
+
     return (
         <div
             role="group"
@@ -72,7 +89,8 @@ export default function PictureSlider({
                         sizes={sizes}
                         alt=""
                         loading="lazy"
-                        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-1000 ease-in-out ${className} ${
+                        style={{ transitionDuration: `${FADE_MS}ms` }}
+                        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] ease-in-out ${className} ${
                             current ? 'z-[1] opacity-100' : previous ? 'opacity-100' : 'opacity-0'
                         }`}
                     />
