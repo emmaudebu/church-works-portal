@@ -1646,24 +1646,11 @@ function HomepageForm({ home }: { home: HomeContent }) {
                     {form.data.join.steps.map((step, index) => (
                         <fieldset
                             key={index}
-                            className="grid gap-3 rounded-lg bg-neutral-50 p-3 sm:grid-cols-2"
+                            className="rounded-lg bg-neutral-50 p-3"
                         >
                             <legend className="sr-only">
                                 Step {index + 1}
                             </legend>
-                            <MediaField
-                                id={`join-step-${index}-image`}
-                                label={`Step ${index + 1} picture`}
-                                preview={step.preview}
-                                onChange={(choice) =>
-                                    changeStep(index, {
-                                        image: choice.file,
-                                        image_media: choice.mediaId,
-                                        preview: choice.preview ?? step.preview,
-                                    })
-                                }
-                                error={errors[`join.steps.${index}.image`]}
-                            />
                             <div className="space-y-3">
                                 {text(
                                     `join-step-${index}-title`,

@@ -6,6 +6,7 @@ import BestMemberSpotlight, {
 } from '@/Components/Site/BestMemberSpotlight';
 import Countdown from '@/Components/Site/Countdown';
 import HeroSlider from '@/Components/Site/HeroSlider';
+import JoinStepIllustration from '@/Components/Site/JoinStepIllustration';
 import PictureSlider from '@/Components/Site/PictureSlider';
 import PostShowcase from '@/Components/Site/PostShowcase';
 import SectionHeading from '@/Components/Site/SectionHeading';
@@ -536,15 +537,11 @@ export default function Welcome({
                                 key={index}
                                 className="reveal group relative flex flex-col rounded-3xl border border-line bg-white p-3 transition duration-300 hover:-translate-y-1 hover:border-primary-700/40 hover:shadow-[0_20px_40px_rgb(var(--primary-900)/0.1)]"
                             >
-                                <div className="relative aspect-[3/2] overflow-hidden rounded-[1.25rem] bg-obsidian-900">
-                                    <img
-                                        src={step.image}
-                                        srcSet={photoSrcSet(step.image)}
-                                        sizes="(min-width: 1024px) 33vw, 100vw"
-                                        alt=""
-                                        loading="lazy"
-                                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                                    />
+                                <div
+                                    aria-hidden="true"
+                                    className="relative aspect-[3/2] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-gold-50 via-cream to-primary-50"
+                                >
+                                    <JoinStepIllustration step={index} />
                                 </div>
                                 <span className="relative z-10 -mt-7 ml-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary-700 font-serif text-xl font-bold text-white ring-4 ring-white transition-colors duration-300 group-hover:bg-gold-500 group-hover:text-obsidian-900">
                                     <span className="sr-only">Step </span>
