@@ -172,7 +172,11 @@ class DepartmentController extends Controller
             'image' => $picture,
             'about_image' => $picture,
             'about_small_image' => $picture,
-            ...MediaLibrary::rules('image', 'about_image', 'about_small_image'),
+            'hero_slides' => ['sometimes', 'boolean'],
+            'hero_images' => ['nullable', 'array', 'max:'.Department::HERO_IMAGES],
+            'hero_images.*.keep' => ['nullable', 'string'],
+            'hero_images.*.image' => $picture,
+            ...MediaLibrary::rules('image', 'about_image', 'about_small_image', 'hero_images.*.image'),
         ]);
 
         $pictures = collect(['image', 'about_image', 'about_small_image'])
@@ -180,9 +184,16 @@ class DepartmentController extends Controller
                 $field => MediaLibrary::resolve($request, $field, $department->{$field}),
             ]);
 
+        $keptHeroImages = collect($department->hero_images ?? [])->keyBy(fn (string $path) => Storage::disk('public')->url($path));
+
         $department->update([
-            ...Arr::except($validated, [...$pictures->keys()->all(), 'image_media', 'about_image_media', 'about_small_image_media']),
+            ...Arr::except($validated, [...$pictures->keys()->all(), 'image_media', 'about_image_media', 'about_small_image_media', 'hero_images']),
             ...$pictures,
+            'hero_images' => collect($validated['hero_images'] ?? [])
+                ->map(fn (array $item, int $index) => MediaLibrary::resolve($request, "hero_images.{$index}.image", $keptHeroImages->get($item['keep'] ?? '')))
+                ->filter()
+                ->values()
+                ->all(),
         ]);
 
         return back()->with('success', 'Department page saved.');
