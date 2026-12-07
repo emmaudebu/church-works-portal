@@ -5,6 +5,18 @@ import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 const PARALLAX_PX = 12;
+const FADE_MS = 1200;
+
+/** Loads and decodes a picture at the size the hero asks for. */
+function decodePicture(url: string) {
+    const picture = new Image();
+
+    picture.sizes = '100vw';
+    picture.srcset = photoSrcSet(url) ?? '';
+    picture.src = url;
+
+    return picture.decode().catch(() => undefined);
+}
 
 /** "#1A1A1A" and 0.5 as "rgb(26 26 26 / 0.5)". */
 function tint(hex: string, alpha: number) {
@@ -27,9 +39,9 @@ export function heroOverlay(color: string, strength: number) {
 }
 
 /**
- * The moving picture behind a hero: pictures that wipe in over each other and
- * drift slowly, leaning away from the pointer, under the shade chosen in
- * the settings and a wandering red glow. Place it first inside a
+ * The picture behind a hero: pictures that fade into each other (or a single
+ * one that drifts slowly), leaning away from the pointer, under the shade
+ * chosen in the settings and a wandering red glow. Place it first inside a
  * `relative isolate overflow-hidden` element.
  */
 export default function HeroBackdrop({
@@ -44,33 +56,48 @@ export default function HeroBackdrop({
     const [shown, setShown] = useState({ current: active, previous: active });
 
     const wanted = images[active];
+    const upcoming = images[(shown.current + 1) % images.length];
 
-    // Wipe to the next picture only once it is ready, so it never arrives half drawn.
+    // Fade to the next picture only once it is ready, so it never arrives half drawn.
     useEffect(() => {
         let cancelled = false;
-        const picture = new Image();
 
-        picture.sizes = '100vw';
-        picture.srcset = photoSrcSet(wanted) ?? '';
-        picture.src = wanted;
-
-        picture
-            .decode()
-            .catch(() => undefined)
-            .then(() => {
-                if (!cancelled) {
-                    setShown((state) =>
-                        state.current === active
-                            ? state
-                            : { current: active, previous: state.current },
-                    );
-                }
-            });
+        decodePicture(wanted).then(() => {
+            if (!cancelled) {
+                setShown((state) =>
+                    state.current === active
+                        ? state
+                        : { current: active, previous: state.current },
+                );
+            }
+        });
 
         return () => {
             cancelled = true;
         };
     }, [active, wanted]);
+
+    // Get the picture after this one ready now, so the change comes with the words.
+    useEffect(() => {
+        if (images.length > 1) {
+            decodePicture(upcoming);
+        }
+    }, [upcoming, images.length]);
+
+    // Once the fade is over, the picture underneath can go back to waiting its turn.
+    useEffect(() => {
+        if (shown.previous === shown.current) {
+            return;
+        }
+
+        const timer = setTimeout(
+            () =>
+                setShown((state) => ({ ...state, previous: state.current })),
+            FADE_MS,
+        );
+
+        return () => clearTimeout(timer);
+    }, [shown]);
 
     useEffect(() => {
         const node = layer.current;
@@ -130,24 +157,23 @@ export default function HeroBackdrop({
                     }
 
                     return (
-                        <div
+                        <img
                             key={`${image}-${index}`}
-                            className={`absolute inset-0 overflow-hidden ${
+                            src={image}
+                            srcSet={photoSrcSet(image)}
+                            sizes="100vw"
+                            alt=""
+                            style={{ transitionDuration: `${FADE_MS}ms` }}
+                            className={`absolute inset-0 h-full w-full origin-top object-cover object-[50%_22%] transition-opacity ease-in-out will-change-[opacity] ${
+                                images.length === 1 ? 'hero-drift' : ''
+                            } ${
                                 current
-                                    ? `z-10 ${shown.current !== shown.previous ? 'hero-wipe' : ''}`
+                                    ? 'z-10 opacity-100'
                                     : previous
-                                      ? 'z-0'
-                                      : 'invisible'
+                                      ? 'opacity-100'
+                                      : 'opacity-0'
                             }`}
-                        >
-                            <img
-                                src={image}
-                                srcSet={photoSrcSet(image)}
-                                sizes="100vw"
-                                alt=""
-                                className="hero-drift h-full w-full origin-top object-cover object-[50%_22%]"
-                            />
-                        </div>
+                        />
                     );
                 })}
             </div>
