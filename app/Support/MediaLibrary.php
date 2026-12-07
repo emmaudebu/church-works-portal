@@ -134,6 +134,12 @@ class MediaLibrary
             $places[] = 'Homepage welcome round picture';
         }
 
+        foreach ($home['welcome']['more_images'] as $index => $image) {
+            if ($image === $path) {
+                $places[] = 'Homepage welcome slider picture '.($index + 1);
+            }
+        }
+
         if (($home['units']['image'] ?? null) === $path) {
             $places[] = 'Homepage units background';
         }

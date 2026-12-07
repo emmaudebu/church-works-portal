@@ -70,6 +70,10 @@ export interface HomeContent {
         button_link: string;
         image: string;
         small_image: string;
+        /** Extra pictures chosen for the slider. */
+        more_images: string[];
+        /** Every picture the section slides through, its own first. */
+        pictures: string[];
         overlay_color: string;
         overlay_opacity: number;
     };
