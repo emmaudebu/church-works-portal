@@ -83,14 +83,14 @@ export default function GalleryHero({
 
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-[7%] top-[38%] hidden flex-col items-end text-obsidian-900 lg:flex"
+                    className="pointer-events-none absolute right-[7%] top-[30%] hidden flex-col items-end text-obsidian-900 lg:flex"
                 >
                     <p className="rotate-[14deg] font-hand text-2xl leading-none">
                         Our latest
                         <br />
                         moments
                     </p>
-                    <CurlyArrow className="mr-12 mt-1 h-16 w-20 -scale-x-100" />
+                    <CurlyArrow className="mr-12 mt-1 h-12 w-16 -scale-x-100" />
                 </div>
 
                 {pictures.length > 0 && (
