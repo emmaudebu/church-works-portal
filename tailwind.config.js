@@ -62,6 +62,7 @@ export default {
                 serif: ['Fraunces', ...defaultTheme.fontFamily.serif],
                 body: ['Montserrat', ...defaultTheme.fontFamily.sans],
                 mono: ['"Space Mono"', ...defaultTheme.fontFamily.mono],
+                hand: ['Caveat', 'cursive'],
             },
             boxShadow: {
                 soft: '0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(122,18,16,.06)',

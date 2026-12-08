@@ -24,6 +24,9 @@ class SiteController extends Controller
     /** How many of the latest pictures the department page shows. */
     private const RECENT_PICTURES = 8;
 
+    /** How many of the newest pictures go round the top of the gallery page. */
+    private const SHOWCASE_PICTURES = 12;
+
     private const OCCASIONS_PER_PAGE = 6;
 
     /**
@@ -146,6 +149,7 @@ class SiteController extends Controller
                 'image_url' => $department->bannerUrl(),
             ],
             'total' => $department->images()->count(),
+            'showcase' => fn () => $department->images()->limit(self::SHOWCASE_PICTURES)->get()->map->toCard(),
             'occasions' => Inertia::scroll(fn () => $department->images()
                 ->reorder()
                 ->occasions()
