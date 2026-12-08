@@ -1,6 +1,6 @@
 import EmptyState from '@/Components/EmptyState';
 import Gallery from '@/Components/Site/Gallery';
-import PageHero from '@/Components/Site/PageHero';
+import GalleryHero from '@/Components/Site/GalleryHero';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { photoSrcSet } from '@/lib/photos';
 import { GalleryImage, GalleryOccasion } from '@/types';
@@ -103,28 +103,28 @@ function OccasionPanel({
 export default function GalleryPage({
     department,
     total,
+    showcase,
     occasions,
 }: {
     department: { name: string; slug: string; image_url: string };
     total: number;
+    showcase: GalleryImage[];
     occasions: { data: Occasion[] };
 }) {
     return (
         <PublicLayout>
             <Head title={`Gallery · ${department.name}`} />
 
-            <PageHero
-                image={department.image_url}
-                eyebrow={department.name}
-                title="Gallery"
-            >
-                <p className="mt-4 max-w-xl text-lg">
-                    Moments from our services and events
-                    {total > 0 && ` · ${total} photos`}.
-                </p>
-            </PageHero>
+            <GalleryHero
+                departmentName={department.name}
+                total={total}
+                pictures={showcase}
+            />
 
-            <section className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+            <section
+                id="albums"
+                className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 md:px-8"
+            >
                 <Link
                     href={route('departments.show', department.slug)}
                     className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"

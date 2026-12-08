@@ -117,6 +117,19 @@ test('the gallery page loads older services a few at a time', function () {
             ->where('occasions.data.1.title', 'Event 8'));
 });
 
+test('the gallery page opens with the twelve newest pictures', function () {
+    foreach (range(1, 13) as $number) {
+        galleryPicture($this->technical, ['caption' => "Picture {$number}"]);
+    }
+    galleryPicture($this->choir, ['caption' => 'Choir picture']);
+
+    $this->get(route('departments.gallery', $this->technical->slug))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('showcase', 12)
+            ->where('showcase.0.caption', 'Picture 13')
+            ->where('showcase.11.caption', 'Picture 2'));
+});
+
 test('the department page shows the latest pictures and how many there are', function () {
     foreach (range(1, 10) as $number) {
         galleryPicture($this->technical, ['caption' => "Picture {$number}"]);
