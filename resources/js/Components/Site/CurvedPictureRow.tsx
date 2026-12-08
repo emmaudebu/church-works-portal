@@ -8,6 +8,8 @@ const SPEED = 28;
 const GAP = 16;
 /** How much bigger the pictures at the very edges are than the middle one. */
 const EDGE_GROWTH = 0.35;
+/** Extra room between the grown cards, for the turn and the perspective. */
+const EDGE_SPREAD = 1.3;
 /** How far the pictures at the edges turn towards the middle. */
 const EDGE_TURN_DEG = 26;
 /** Enough cards to fill the widest screen with one to spare on each side. */
@@ -69,12 +71,20 @@ export default function CurvedPictureRow({
         const place = () => {
             const step = card + GAP;
             const loop = items.length * step;
+            const half = width / 2;
 
             items.forEach((item, index) => {
+                // Where the card sits on an even line, measured from the middle.
+                const along =
+                    ((((index * step - offset) % loop) + loop) % loop) -
+                    loop / 2;
+                const middle = along / half;
+                // Cards grow towards the edges, so spread them out to match.
                 const x =
-                    ((((index * step - offset) % loop) + loop) % loop) - step;
-                const middle = (x + card / 2 - width / 2) / (width / 2);
-                const distance = Math.max(-1.3, Math.min(1.3, middle));
+                    half +
+                    along * (1 + (EDGE_GROWTH * EDGE_SPREAD * middle ** 2) / 3) -
+                    card / 2;
+                const distance = Math.max(-1.6, Math.min(1.6, middle));
 
                 item.style.transform = `translate3d(${x}px, 0, 0) rotateY(${
                     -distance * EDGE_TURN_DEG
