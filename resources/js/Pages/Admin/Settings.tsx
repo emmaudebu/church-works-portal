@@ -2,6 +2,7 @@ import DangerButton from '@/Components/DangerButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import MediaField, { MediaChoice } from '@/Components/MediaField';
+import PasswordInput from '@/Components/PasswordInput';
 import { heroOverlay } from '@/Components/Site/HeroBackdrop';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SitePopup from '@/Components/Site/SitePopup';
@@ -2327,9 +2328,8 @@ function MailForm({ mail }: { mail: MailSettings }) {
                                         : 'Password'
                                 }
                             />
-                            <TextInput
+                            <PasswordInput
                                 id="mail_password"
-                                type="password"
                                 autoComplete="new-password"
                                 value={form.data.mail_password}
                                 onChange={(e) =>
@@ -2455,9 +2455,8 @@ function MailForm({ mail }: { mail: MailSettings }) {
                         htmlFor="mail_confirm_password"
                         value="Your password, to confirm"
                     />
-                    <TextInput
+                    <PasswordInput
                         id="mail_confirm_password"
-                        type="password"
                         autoComplete="current-password"
                         value={form.data.password}
                         onChange={(e) =>
