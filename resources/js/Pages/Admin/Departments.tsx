@@ -184,6 +184,9 @@ function DepartmentRow({
         about_image_media: number | null;
         about_small_image: File | null;
         about_small_image_media: number | null;
+        remove_image: boolean;
+        remove_about_image: boolean;
+        remove_about_small_image: boolean;
         hero_slides: boolean;
         hero_images: HeroPictureForm[];
     }>({
@@ -200,6 +203,9 @@ function DepartmentRow({
         about_image_media: null,
         about_small_image: null,
         about_small_image_media: null,
+        remove_image: false,
+        remove_about_image: false,
+        remove_about_small_image: false,
         hero_slides: department.hero_slides,
         hero_images: department.hero_images.map((url) => ({
             keep: url,
@@ -223,9 +229,27 @@ function DepartmentRow({
             ...page.data,
             [field]: choice.file,
             [`${field}_media`]: choice.mediaId,
+            [`remove_${field}`]: false,
         });
         setPreviews({ ...previews, [field]: choice.preview });
     };
+
+    /** Clears a picture so the page goes back to choosing one by itself. */
+    const remove = (field: 'image' | 'about_image' | 'about_small_image') => {
+        page.setData({
+            ...page.data,
+            [field]: null,
+            [`${field}_media`]: null,
+            [`remove_${field}`]: true,
+        });
+        setPreviews({ ...previews, [field]: null });
+    };
+
+    const ownBanner =
+        !page.data.remove_image &&
+        (department.has_banner ||
+            page.data.image !== null ||
+            page.data.image_media !== null);
 
     const changeHeroPictures = (hero_images: HeroPictureForm[]) =>
         page.setData('hero_images', hero_images);
@@ -314,6 +338,9 @@ function DepartmentRow({
                     preview={previews.image}
                     previewClassName="h-32 w-full"
                     onChange={(choice) => pick('image', choice)}
+                    onRemove={ownBanner ? () => remove('image') : undefined}
+                    removeLabel="Use the default"
+                    emptyText="The oldest gallery picture or a built-in one will be used"
                     error={page.errors.image}
                 />
                 <div className="space-y-3 rounded-lg bg-neutral-50 p-3">
@@ -490,6 +517,9 @@ function DepartmentRow({
                             label={label}
                             preview={previews[field]}
                             onChange={(choice) => pick(field, choice)}
+                            onRemove={() => remove(field)}
+                            removeLabel="Use the default"
+                            emptyText="Your newest gallery pictures will be used"
                             error={page.errors[field]}
                         />
                     ))}

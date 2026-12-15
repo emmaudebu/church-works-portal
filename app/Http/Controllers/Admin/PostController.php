@@ -108,7 +108,9 @@ class PostController extends Controller
 
         $data = $this->attributes($request);
 
-        $data['image'] = MediaLibrary::resolve($request, 'image', $post->image);
+        $data['image'] = ! MediaLibrary::chosen($request, 'image') && $request->boolean('remove_image')
+            ? null
+            : MediaLibrary::resolve($request, 'image', $post->image);
 
         $wasPublished = $post->isPublished();
 
@@ -139,7 +141,7 @@ class PostController extends Controller
      */
     private function attributes(PostRequest $request): array
     {
-        $data = Arr::except($request->validated(), ['image', 'image_media', 'publish', 'notify']);
+        $data = Arr::except($request->validated(), ['image', 'image_media', 'remove_image', 'publish', 'notify']);
 
         return [
             ...$data,

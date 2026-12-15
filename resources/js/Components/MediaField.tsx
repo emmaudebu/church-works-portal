@@ -2,7 +2,7 @@ import InputError from '@/Components/InputError';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import { photoSrcSet } from '@/lib/photos';
-import { Check, ImageOff, Images, Search, Upload } from 'lucide-react';
+import { Check, ImageOff, Images, Search, Trash2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export type MediaItem = {
@@ -197,12 +197,17 @@ export function MediaLibraryDialog({
 
 /**
  * A picture field that takes a new upload or a picture from the media library.
+ * With `onRemove` it can also be cleared, so the section goes back to its
+ * built-in picture or to none; `emptyText` says which.
  */
 export default function MediaField({
     id,
     label,
     preview,
     onChange,
+    onRemove,
+    removeLabel = 'Remove',
+    emptyText,
     error,
     previewClassName = 'h-28 w-full',
     contain = false,
@@ -211,6 +216,9 @@ export default function MediaField({
     label: string;
     preview: string | null;
     onChange: (choice: MediaChoice) => void;
+    onRemove?: () => void;
+    removeLabel?: string;
+    emptyText?: string;
     error?: string;
     previewClassName?: string;
     /** Shows the whole picture on a dark backdrop, for pictures with transparent edges. */
@@ -233,9 +241,10 @@ export default function MediaField({
                 />
             ) : (
                 <div
-                    className={`mt-1 flex items-center justify-center rounded-lg bg-neutral-50 text-neutral-600 ${previewClassName}`}
+                    className={`mt-1 flex flex-col items-center justify-center gap-1 rounded-lg bg-neutral-50 px-3 text-center text-neutral-600 ${previewClassName}`}
                 >
                     <ImageOff size={20} strokeWidth={1.75} aria-hidden="true" />
+                    {emptyText && <span className="text-xs">{emptyText}</span>}
                 </div>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
@@ -263,6 +272,29 @@ export default function MediaField({
                     />
                     Choose from library
                 </SecondaryButton>
+                {onRemove && (preview || chosenName) && (
+                    <SecondaryButton
+                        onClick={() => {
+                            setChosenName(null);
+
+                            if (input.current) {
+                                input.current.value = '';
+                            }
+
+                            onRemove();
+                        }}
+                        aria-describedby={`${id}-label`}
+                        className="text-danger"
+                    >
+                        <Trash2
+                            size={16}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                            className="mr-1.5"
+                        />
+                        {removeLabel}
+                    </SecondaryButton>
+                )}
             </div>
             {chosenName && (
                 <p className="mt-1 truncate text-xs text-neutral-600">

@@ -26,6 +26,7 @@ class PostRequest extends FormRequest
                 }
             }],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'remove_image' => ['boolean'],
             ...MediaLibrary::rules('image'),
             'event_date' => ['nullable', 'required_if:type,event', 'date'],
             'venue' => ['nullable', 'string', 'max:255'],

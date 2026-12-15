@@ -140,6 +140,15 @@ test('saving without a new image keeps the existing one', function () {
     expect($post->fresh()->image)->toBe('posts/keep.jpg');
 });
 
+test('a cover image can be removed without choosing another', function () {
+    $post = Post::factory()->create(['department_id' => $this->technical->id, 'image' => 'posts/old.jpg']);
+
+    $this->actingAs($this->admin)->patch(route('admin.posts.update', $post), [...$this->payload, 'remove_image' => true])
+        ->assertSessionHasNoErrors();
+
+    expect($post->fresh()->image)->toBeNull();
+});
+
 test('department admins can not touch another department or church-wide posts', function () {
     $theirs = Post::factory()->create(['department_id' => $this->choir->id]);
     $churchWide = Post::factory()->create();

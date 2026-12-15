@@ -325,6 +325,23 @@ test('a new about picture replaces only its own, and the old one stays in the li
     Storage::disk('public')->assertExists([$this->technical->about_image, $this->technical->fresh()->about_image, $this->technical->about_small_image]);
 });
 
+test('department pictures can be removed so the page picks its own again', function () {
+    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+    $this->technical->update(['image' => 'posts/banner.jpg', 'about_image' => 'posts/arch.jpg', 'about_small_image' => 'posts/round.jpg']);
+
+    $this->actingAs($head)->post(route('admin.departments.page', $this->technical), [
+        'remove_image' => true,
+        'remove_about_image' => true,
+    ])->assertSessionHasNoErrors();
+
+    $department = $this->technical->fresh();
+
+    expect($department->image)->toBeNull()
+        ->and($department->about_image)->toBeNull()
+        ->and($department->about_small_image)->toBe('posts/round.jpg')
+        ->and($department->toCard()['has_banner'])->toBeFalse();
+});
+
 test('banner slide pictures can be added, kept and removed, and stay in the library', function () {
     Storage::fake('public');
 
