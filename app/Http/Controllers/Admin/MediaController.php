@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
 use App\Models\Media;
+use App\Support\GalleryUploads;
 use App\Support\MediaLibrary;
 use App\Support\PostImage;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,8 +32,15 @@ class MediaController extends Controller
     {
         $this->authorizeLibrary($request);
 
+        $gallery = GalleryUploads::departmentFor($request->user());
+
         return Inertia::render('Admin/Media', [
             'search' => $request->string('search')->toString(),
+            'gallery' => $gallery ? [
+                'department' => $gallery->name,
+                'services' => GalleryUploads::services($gallery),
+                'events' => GalleryUploads::events($gallery),
+            ] : null,
             'media' => $this->library($request, 40)->through(fn (Media $media) => [
                 ...$media->toCard(),
                 'size' => $media->size,
@@ -66,7 +75,8 @@ class MediaController extends Controller
     }
 
     /**
-     * Add pictures to the library.
+     * Add pictures to the library and, when asked, to the department's
+     * gallery for the service or event they were taken at.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -75,13 +85,44 @@ class MediaController extends Controller
         $request->validate([
             'images' => ['required', 'array', 'min:1', 'max:'.self::MAX_UPLOADS],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'add_to_gallery' => ['boolean'],
         ], ['images.max' => 'Upload up to '.self::MAX_UPLOADS.' pictures at a time.']);
 
+        $gallery = $request->boolean('add_to_gallery') ? $this->gallery($request) : null;
+        $occasion = $gallery ? GalleryUploads::validateOccasion($request, $gallery) : null;
+
         foreach ($request->file('images') as $file) {
-            PostImage::store($file);
+            $path = PostImage::store($file);
+
+            if ($gallery) {
+                $gallery->images()->create([...$occasion, 'image' => $path, 'uploaded_by' => $request->user()->id]);
+            }
         }
 
-        return back()->with('success', 'Pictures added to the library.');
+        return back()->with('success', $gallery ? 'Pictures added to the library and the gallery.' : 'Pictures added to the library.');
+    }
+
+    /**
+     * Put a picture already in the library into the department's gallery,
+     * sharing the same file.
+     */
+    public function addToGallery(Request $request, Media $media): RedirectResponse
+    {
+        $this->authorizeLibrary($request);
+
+        $gallery = $this->gallery($request);
+
+        if ($gallery->images()->where('image', $media->path)->exists()) {
+            throw ValidationException::withMessages(['gallery' => 'This picture is already in the gallery.']);
+        }
+
+        $gallery->images()->create([
+            ...GalleryUploads::validateOccasion($request, $gallery),
+            'image' => $media->path,
+            'uploaded_by' => $request->user()->id,
+        ]);
+
+        return back()->with('success', 'Picture added to the gallery.');
     }
 
     /**
@@ -117,6 +158,14 @@ class MediaController extends Controller
             ->latest('id')
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    /**
+     * The department whose gallery this person may add pictures to.
+     */
+    private function gallery(Request $request): Department
+    {
+        return GalleryUploads::departmentFor($request->user()) ?? abort(403);
     }
 
     private function authorizeLibrary(Request $request): void

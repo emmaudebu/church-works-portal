@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Department;
 use App\Models\DepartmentImage;
-use App\Support\CurrentDepartment;
 use App\Support\GalleryUploads;
 use App\Support\MediaLibrary;
 use Illuminate\Http\RedirectResponse;
@@ -67,14 +66,8 @@ class GalleryUploadController extends Controller
      */
     private function department(Request $request): Department
     {
-        $user = $request->user();
+        abort_unless($request->user()->canDo(GalleryUploads::PERMISSION), 403);
 
-        abort_unless($user->canDo(GalleryUploads::PERMISSION), 403);
-
-        $departmentId = $user->hasRole('super_admin') ? CurrentDepartment::forNewRecords($user) : $user->department_id;
-
-        abort_unless($departmentId, 403, 'Choose a department to work in first.');
-
-        return Department::findOrFail($departmentId);
+        return GalleryUploads::departmentFor($request->user()) ?? abort(403, 'Choose a department to work in first.');
     }
 }
