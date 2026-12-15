@@ -38,6 +38,7 @@ export default function Edit({
         event_date: string;
         image: File | null;
         image_media: number | null;
+        remove_image: boolean;
         publish: boolean;
         notify: boolean;
     }>({
@@ -49,13 +50,24 @@ export default function Edit({
         event_date: post?.event_date ?? '',
         image: null,
         image_media: null,
+        remove_image: false,
         publish: post?.published ?? true,
         notify: true,
     });
 
     const chooseImage = (choice: MediaChoice) => {
-        setData({ ...data, image: choice.file, image_media: choice.mediaId });
+        setData({
+            ...data,
+            image: choice.file,
+            image_media: choice.mediaId,
+            remove_image: false,
+        });
         setPreview(choice.preview);
+    };
+
+    const removeImage = () => {
+        setData({ ...data, image: null, image_media: null, remove_image: true });
+        setPreview(null);
     };
 
     const submit: FormEventHandler = (e) => {
@@ -175,6 +187,8 @@ export default function Edit({
                         preview={preview}
                         previewClassName="h-48 w-full sm:w-96"
                         onChange={chooseImage}
+                        onRemove={removeImage}
+                        emptyText="No cover image"
                         error={errors.image}
                     />
                 </section>

@@ -209,6 +209,8 @@ class SettingsController extends Controller
             'welcome.button_link' => ['required', 'string', 'max:500', $this->safeLink()],
             'welcome.image' => $picture,
             'welcome.small_image' => $picture,
+            'welcome.remove_image' => ['nullable', 'boolean'],
+            'welcome.remove_small_image' => ['nullable', 'boolean'],
             'welcome.more_images' => ['nullable', 'array', 'max:'.Settings::MORE_WELCOME_IMAGES],
             'welcome.more_images.*.keep' => ['nullable', 'string'],
             'welcome.more_images.*.image' => $picture,
@@ -255,9 +257,9 @@ class SettingsController extends Controller
         $keptWelcomeImages = collect($current['welcome']['more_images'])->keyBy(fn (string $path) => Settings::imageUrl($path));
 
         $welcome = [
-            ...collect($validated['welcome'])->except(['image', 'small_image', 'image_media', 'small_image_media', 'more_images', 'overlay_color', 'overlay_opacity'])->map(fn ($value) => $value ?? '')->all(),
-            'image' => MediaLibrary::resolve($request, 'welcome.image', $current['welcome']['image']),
-            'small_image' => MediaLibrary::resolve($request, 'welcome.small_image', $current['welcome']['small_image']),
+            ...collect($validated['welcome'])->except(['image', 'small_image', 'image_media', 'small_image_media', 'remove_image', 'remove_small_image', 'more_images', 'overlay_color', 'overlay_opacity'])->map(fn ($value) => $value ?? '')->all(),
+            'image' => $this->pictureOrDefault($request, 'welcome.image', $current['welcome']['image'], Settings::DEFAULT_HOME['welcome']['image']),
+            'small_image' => $this->pictureOrDefault($request, 'welcome.small_image', $current['welcome']['small_image'], Settings::DEFAULT_HOME['welcome']['small_image']),
             'more_images' => collect($validated['welcome']['more_images'] ?? [])
                 ->map(fn (array $item, int $index) => MediaLibrary::resolve($request, "welcome.more_images.{$index}.image", $keptWelcomeImages->get($item['keep'] ?? '')))
                 ->filter()
@@ -565,6 +567,22 @@ class SettingsController extends Controller
     /**
      * WebP keeps transparent edges at a fraction of a PNG's size.
      */
+    /**
+     * A section's picture after saving: the new one, the built-in one when the
+     * admin removed theirs, or the one it already had.
+     */
+    private function pictureOrDefault(Request $request, string $key, ?string $current, ?string $default): ?string
+    {
+        $section = Str::beforeLast($key, '.');
+        $field = Str::afterLast($key, '.');
+
+        if (! MediaLibrary::chosen($request, $key) && $request->boolean("{$section}.remove_{$field}")) {
+            return $default;
+        }
+
+        return MediaLibrary::resolve($request, $key, $current);
+    }
+
     private function storePopupImage(UploadedFile $file): string
     {
         $encoded = ImageManager::usingDriver(Driver::class)

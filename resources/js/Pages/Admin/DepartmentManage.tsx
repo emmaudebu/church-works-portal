@@ -173,22 +173,33 @@ type PageContent = {
     description: string | null;
     about: string | null;
     image_url: string;
+    has_banner: boolean;
 };
 
 function PageForm({ department }: { department: PageContent }) {
-    const [preview, setPreview] = useState(department.image_url);
+    const [preview, setPreview] = useState<string | null>(
+        department.image_url,
+    );
 
     const form = useForm<{
         description: string;
         about: string;
         image: File | null;
         image_media: number | null;
+        remove_image: boolean;
     }>({
         description: department.description ?? '',
         about: department.about ?? '',
         image: null,
         image_media: null,
+        remove_image: false,
     });
+
+    const ownBanner =
+        !form.data.remove_image &&
+        (department.has_banner ||
+            form.data.image !== null ||
+            form.data.image_media !== null);
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -196,7 +207,13 @@ function PageForm({ department }: { department: PageContent }) {
         form.post(route('admin.departments.page', department.id), {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => form.setData({ ...form.data, image: null, image_media: null }),
+            onSuccess: () =>
+                form.setData({
+                    ...form.data,
+                    image: null,
+                    image_media: null,
+                    remove_image: false,
+                }),
         });
     };
 
@@ -218,12 +235,28 @@ function PageForm({ department }: { department: PageContent }) {
                             ...form.data,
                             image: choice.file,
                             image_media: choice.mediaId,
+                            remove_image: false,
                         });
 
                         if (choice.preview) {
                             setPreview(choice.preview);
                         }
                     }}
+                    onRemove={
+                        ownBanner
+                            ? () => {
+                                  form.setData({
+                                      ...form.data,
+                                      image: null,
+                                      image_media: null,
+                                      remove_image: true,
+                                  });
+                                  setPreview(null);
+                              }
+                            : undefined
+                    }
+                    removeLabel="Use the default"
+                    emptyText="The oldest gallery picture or a built-in one will be used"
                     error={form.errors.image}
                 />
 

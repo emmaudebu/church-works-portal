@@ -528,6 +528,25 @@ test('hero and welcome images can be uploaded and replaced ones stay in the libr
     Storage::disk('public')->assertExists([$home['slides'][0]['image'], $home['welcome']['image']]);
 });
 
+test('removed welcome pictures go back to the built-in ones, unless a new one is chosen', function () {
+    $data = homeSettings();
+    $data['welcome']['image'] = UploadedFile::fake()->image('arch.jpg', 800, 1000);
+    $data['welcome']['small_image'] = UploadedFile::fake()->image('round.jpg', 400, 400);
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), $data)->assertSessionHasNoErrors();
+
+    $data = homeSettings();
+    $data['welcome']['remove_image'] = true;
+    $data['welcome']['remove_small_image'] = true;
+    $data['welcome']['small_image'] = UploadedFile::fake()->image('newer.jpg', 400, 400);
+    $this->post(route('admin.settings.home'), $data)->assertSessionHasNoErrors();
+
+    $welcome = Settings::home()['welcome'];
+
+    expect($welcome['image'])->toBe(Settings::DEFAULT_HOME['welcome']['image'])
+        ->and($welcome['small_image'])->not->toBe(Settings::DEFAULT_HOME['welcome']['small_image'])
+        ->and($welcome)->not->toHaveKeys(['remove_image', 'remove_small_image']);
+});
+
 test('the join the team section can be changed and keeps its pictures', function () {
     $this->actingAs($this->superAdmin)->post(route('admin.settings.home'), homeSettings())
         ->assertSessionHasNoErrors();

@@ -676,6 +676,8 @@ function HomepageForm({ home }: { home: HomeContent }) {
             image_media: number | null;
             small_image: File | null;
             small_image_media: number | null;
+            remove_image: boolean;
+            remove_small_image: boolean;
             more_images: WelcomePictureForm[];
         };
         units: Omit<HomeContent['units'], 'image'> & {
@@ -698,6 +700,8 @@ function HomepageForm({ home }: { home: HomeContent }) {
             image_media: null,
             small_image: null,
             small_image_media: null,
+            remove_image: false,
+            remove_small_image: false,
             more_images: home.welcome.more_images.map((url) => ({
                 keep: url,
                 preview: url,
@@ -764,8 +768,20 @@ function HomepageForm({ home }: { home: HomeContent }) {
             ...form.data.welcome,
             [field]: choice.file,
             [`${field}_media`]: choice.mediaId,
+            [`remove_${field}`]: false,
         });
         setPreviews({ ...previews, [field]: choice.preview ?? '' });
+    };
+
+    /** Clears the welcome picture so the built-in one is used again on saving. */
+    const removeWelcome = (field: 'image' | 'small_image') => {
+        form.setData('welcome', {
+            ...form.data.welcome,
+            [field]: null,
+            [`${field}_media`]: null,
+            [`remove_${field}`]: true,
+        });
+        setPreviews({ ...previews, [field]: '' });
     };
 
     const changeWelcomePictures = (more_images: WelcomePictureForm[]) =>
@@ -856,6 +872,7 @@ function HomepageForm({ home }: { home: HomeContent }) {
         form.post(route('admin.settings.home'), {
             forceFormData: true,
             preserveScroll: true,
+            onSuccess: () => setPreviews({}),
         });
     };
 
@@ -1199,6 +1216,9 @@ function HomepageForm({ home }: { home: HomeContent }) {
                             label="Welcome picture"
                             preview={previews.image ?? home.welcome.image}
                             onChange={(choice) => pickWelcome('image', choice)}
+                            onRemove={() => removeWelcome('image')}
+                            removeLabel="Use the default"
+                            emptyText="The built-in picture will be used"
                             error={errors['welcome.image']}
                         />
                         <MediaField
@@ -1211,6 +1231,9 @@ function HomepageForm({ home }: { home: HomeContent }) {
                             onChange={(choice) =>
                                 pickWelcome('small_image', choice)
                             }
+                            onRemove={() => removeWelcome('small_image')}
+                            removeLabel="Use the default"
+                            emptyText="The built-in picture will be used"
                             error={errors['welcome.small_image']}
                         />
                     </div>
@@ -1449,23 +1472,16 @@ function HomepageForm({ home }: { home: HomeContent }) {
                                         units_image: choice.preview ?? '',
                                     });
                                 }}
+                                onRemove={() =>
+                                    changeUnits({
+                                        image: null,
+                                        image_media: null,
+                                        remove_image: true,
+                                    })
+                                }
+                                emptyText="No background picture"
                                 error={errors['units.image']}
                             />
-                            {unitsPreview && (
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        changeUnits({
-                                            image: null,
-                                            image_media: null,
-                                            remove_image: true,
-                                        })
-                                    }
-                                    className="mt-2 text-sm text-danger underline focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
-                                >
-                                    Remove picture
-                                </button>
-                            )}
                         </div>
                         <div className="space-y-3">
                             <div>
@@ -1882,9 +1898,21 @@ function PopupForm({ popup }: { popup: SitePopupData }) {
                             ...form.data,
                             image: choice.file,
                             image_media: choice.mediaId,
+                            reset_image: false,
                         });
                         setChosen(choice.preview);
                     }}
+                    onRemove={() => {
+                        form.setData({
+                            ...form.data,
+                            image: null,
+                            image_media: null,
+                            reset_image: true,
+                        });
+                        setChosen('');
+                    }}
+                    removeLabel="Use the original image"
+                    emptyText="The original Covenant Greetings image will be used"
                     error={form.errors.image}
                 />
 
@@ -2018,18 +2046,6 @@ function PopupForm({ popup }: { popup: SitePopupData }) {
                     />
                     Show it again to people who have already seen it
                 </label>
-                <label className="flex items-center gap-2 text-sm">
-                    <input
-                        type="checkbox"
-                        checked={form.data.reset_image}
-                        onChange={(e) =>
-                            form.setData('reset_image', e.target.checked)
-                        }
-                        className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700"
-                    />
-                    Go back to the original Covenant Greetings image
-                </label>
-
                 <div className="flex flex-wrap gap-3">
                     <PrimaryButton disabled={form.processing}>
                         Save
@@ -2048,7 +2064,7 @@ function PopupForm({ popup }: { popup: SitePopupData }) {
                     preview
                     popup={{
                         ...popup,
-                        image_url: chosen ?? popup.image_url,
+                        image_url: chosen || popup.image_url,
                         transition: form.data
                             .transition as SitePopupData['transition'],
                     }}

@@ -33,6 +33,7 @@ class DepartmentContentController extends Controller
             'department' => [
                 ...$department->only(['id', 'name', 'slug', 'description', 'about', 'bank_name', 'account_number', 'account_name']),
                 'image_url' => $department->imageUrl(),
+                'has_banner' => filled($department->image),
             ],
             'canEditBank' => $request->user()->leadsDepartment($department->id),
             'units' => $department->units->map(fn (Unit $unit) => [

@@ -29,6 +29,7 @@ export interface Department {
     about_title: string | null;
     about_accent: string | null;
     image_url: string;
+    has_banner: boolean;
     about_image_url: string | null;
     about_small_image_url: string | null;
     hero_slides: boolean;

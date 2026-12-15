@@ -93,6 +93,7 @@ class Department extends Model
             ...$this->only(['id', 'name', 'slug', 'icon', 'description', 'about', 'about_label', 'about_title', 'about_accent', 'status']),
             'members_count' => (int) ($this->members_count ?? 0),
             'image_url' => $this->imageUrl(),
+            'has_banner' => filled($this->image),
             'about_image_url' => $this->about_image ? Storage::disk('public')->url($this->about_image) : null,
             'about_small_image_url' => $this->about_small_image ? Storage::disk('public')->url($this->about_small_image) : null,
             'hero_slides' => $this->hero_slides,
