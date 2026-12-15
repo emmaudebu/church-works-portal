@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 
-const HOVER_DELAY_MS = 75;
+const HOVER_DELAY_MS = 400;
 
 /**
  * Start loading a page as soon as someone shows they mean to open it: the

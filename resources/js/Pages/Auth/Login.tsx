@@ -4,9 +4,10 @@ import InputLabel from '@/Components/InputLabel';
 import PasswordInput from '@/Components/PasswordInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import TurnstileField from '@/Components/TurnstileField';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useState } from 'react';
 
 export default function Login({
     status,
@@ -19,12 +20,15 @@ export default function Login({
         login: '',
         password: '',
         remember: false as boolean,
+        turnstile_token: '',
     });
+    const [turnstileKey, setTurnstileKey] = useState(0);
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
         post(route('login'), {
+            onError: () => setTurnstileKey((key) => key + 1),
             onFinish: () => reset('password'),
         });
     };
@@ -92,6 +96,12 @@ export default function Login({
                         </span>
                     </label>
                 </div>
+
+                <TurnstileField
+                    onToken={(token) => setData('turnstile_token', token)}
+                    resetKey={turnstileKey}
+                    error={errors.turnstile_token}
+                />
 
                 <div className="mt-6 flex items-center justify-end">
                     {canResetPassword && (
