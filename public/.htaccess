@@ -14,6 +14,14 @@
     RewriteCond %{HTTP_HOST}#%{HTTPS} ^covenantworkers\.com#off$ [NC]
     RewriteRule ^ https://covenantworkers.com%{REQUEST_URI} [L,R=301]
 
+    # Turn away the data-centre crawlers that flooded the site, before PHP starts:
+    # Scaleway (51.158.128/17, 51.15.0/18, 62.210.128/17, 163.172/16,
+    # 195.154.0/17, 212.47.224/20), LogicWeb (149.57/16) and scripted scanners.
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{REMOTE_ADDR} ^(51\.158\.(1(2[89]|[3-9][0-9])|2[0-9]{2})|51\.15\.([0-9]|[1-5][0-9]|6[0-3])|62\.210\.(1(2[89]|[3-9][0-9])|2[0-9]{2})|163\.172|195\.154\.([0-9]{1,2}|1[01][0-9]|12[0-7])|212\.47\.(22[4-9]|23[0-9])|149\.57)\. [OR]
+    RewriteCond %{HTTP_USER_AGENT} (python-requests|HeadlessChrome) [NC]
+    RewriteRule ^ - [F]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
