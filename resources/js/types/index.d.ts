@@ -277,6 +277,7 @@ export type PageProps<
     popup: SitePopupData | null;
     verseToast: VerseToastData | null;
     heroOverlay: { color: string; opacity: number };
+    turnstileSiteKey: string | null;
     receiptReady: ReceiptReady | null;
     notifications: { unread: number; recent: AppNotification[] } | null;
     whatsappTemplates: { greeting: string; temp_password: string } | null;

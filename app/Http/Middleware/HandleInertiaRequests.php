@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Department;
+use App\Rules\Turnstile;
 use App\Support\CurrentDepartment;
 use App\Support\Offices;
 use App\Support\PaymentReceipt;
@@ -63,6 +64,7 @@ class HandleInertiaRequests extends Middleware
             'popup' => fn () => Settings::publicPopup(),
             'verseToast' => fn () => Settings::publicVerseToast(),
             'heroOverlay' => fn () => Settings::heroOverlay(),
+            'turnstileSiteKey' => Turnstile::enabled() ? config('services.turnstile.site_key') : null,
             'pendingReceipts' => fn () => $request->user()?->isAdmin() && $request->user()->canDo('approve_payments')
                 ? PaymentReviews::count($request->user())
                 : 0,

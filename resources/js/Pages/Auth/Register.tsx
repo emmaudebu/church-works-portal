@@ -12,6 +12,7 @@ import InputLabel from '@/Components/InputLabel';
 import PasswordInput from '@/Components/PasswordInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
+import TurnstileField from '@/Components/TurnstileField';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
@@ -62,6 +63,7 @@ export default function Register({
             photo: File | null;
             password: string;
             password_confirmation: string;
+            turnstile_token: string;
         }
     >({
         full_name: '',
@@ -86,7 +88,9 @@ export default function Register({
         photo: null,
         password: '',
         password_confirmation: '',
+        turnstile_token: '',
     });
+    const [turnstileKey, setTurnstileKey] = useState(0);
 
     const first = useRef(true);
 
@@ -126,6 +130,8 @@ export default function Register({
         post(route('register'), {
             forceFormData: true,
             onError: (failed) => {
+                setTurnstileKey((key) => key + 1);
+
                 const earlier = FIELDS_BY_STEP.findIndex((fields) =>
                     fields.some((field) => field in failed),
                 );
@@ -284,6 +290,13 @@ export default function Register({
                                 className="mt-1 block w-full"
                             />
                         </div>
+                        <TurnstileField
+                            onToken={(token) =>
+                                setData('turnstile_token', token)
+                            }
+                            resetKey={turnstileKey}
+                            error={errors.turnstile_token}
+                        />
                     </>
                 )}
 

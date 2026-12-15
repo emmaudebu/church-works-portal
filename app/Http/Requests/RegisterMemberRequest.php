@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\Turnstile;
 use App\Support\MemberRules;
 
 class RegisterMemberRequest extends MemberRequest
@@ -27,6 +28,7 @@ class RegisterMemberRequest extends MemberRequest
             ...array_merge(...$steps),
             ...MemberRules::password(),
             'photo' => ['required', ...MemberRules::photo()],
+            ...Turnstile::rules(),
         ];
     }
 }
