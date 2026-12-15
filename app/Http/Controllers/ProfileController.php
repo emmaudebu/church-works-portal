@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\MemberProfile;
 use App\Support\Certificates;
 use App\Support\MemberPhoto;
+use App\Support\MemberRules;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,21 @@ class ProfileController extends Controller
                 'socials' => $request->user()->socials ?? [],
             ],
         ]);
+    }
+
+    /**
+     * Replace the user's own photo, as from their ID card, without sending the
+     * rest of the profile.
+     */
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $request->validate(['photo' => ['required', ...MemberRules::photo()]]);
+
+        $user = $request->user();
+
+        $user->update(['photo' => MemberPhoto::store($request->file('photo'), $user->photo)]);
+
+        return back()->with('success', 'Photo updated.');
     }
 
     /**

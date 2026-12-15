@@ -4,7 +4,9 @@ use App\Models\Department;
 use App\Models\User;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -75,4 +77,41 @@ test('the id card shows the member details', function () {
 
 test('a member can not open someone else id card', function () {
     $this->actingAs($this->outsider)->get(route('id-card', $this->member))->assertForbidden();
+});
+
+test('members can change the photo on their own id card', function () {
+    Storage::fake('local');
+    Storage::disk('local')->put('photos/old.jpg', 'old');
+    $this->member->update(['photo' => 'photos/old.jpg']);
+
+    $this->actingAs($this->member)->get(route('id-card', $this->member))
+        ->assertInertia(fn (Assert $page) => $page->where('isOwnCard', true));
+
+    $this->post(route('profile.photo'), ['photo' => UploadedFile::fake()->image('new.jpg', 400, 500)])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $photo = $this->member->fresh()->photo;
+
+    expect($photo)->not->toBe('photos/old.jpg');
+    Storage::disk('local')->assertExists($photo);
+    Storage::disk('local')->assertMissing('photos/old.jpg');
+
+    $this->get(route('id-card', $this->member))
+        ->assertInertia(fn (Assert $page) => $page->where('member.photo_url', $this->member->fresh()->photoUrl()));
+});
+
+test('only the card owner is offered the photo change', function () {
+    $this->actingAs($this->admin)->get(route('id-card', $this->member))
+        ->assertInertia(fn (Assert $page) => $page->where('isOwnCard', false));
+});
+
+test('a new card photo must be a picture', function () {
+    $this->actingAs($this->member)->post(route('profile.photo'), [
+        'photo' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'),
+    ])->assertSessionHasErrors('photo');
+
+    $this->post(route('profile.photo'))->assertSessionHasErrors('photo');
+
+    expect($this->member->fresh()->photo)->toBe($this->member->photo);
 });

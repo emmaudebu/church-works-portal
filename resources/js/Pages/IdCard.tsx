@@ -1,6 +1,8 @@
+import PhotoField from '@/Components/Members/PhotoField';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { PageProps } from '@/types';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface Member {
     full_name: string;
@@ -166,7 +168,51 @@ function Back({ member, churchName, logo }: { member: Member; churchName: string
     );
 }
 
-export default function IdCard({ member }: { member: Member }) {
+/** Lets members swap the photo on their own card, saved straight away. */
+function ChangePhoto({ member }: { member: Member }) {
+    const errors = usePage().props.errors as Record<string, string>;
+    const [status, setStatus] = useState<string | null>(null);
+
+    const save = (photo: File) => {
+        setStatus('Saving your new photo...');
+
+        router.post(
+            route('profile.photo'),
+            { photo },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => setStatus('Photo updated on your card.'),
+                onError: () => setStatus(null),
+            },
+        );
+    };
+
+    return (
+        <section className="w-full max-w-sm rounded-lg border border-neutral-200 bg-white p-4 print:hidden">
+            <PhotoField
+                name={member.full_name}
+                currentUrl={member.photo_url}
+                onChange={save}
+                error={errors.photo}
+                required
+            />
+            {status && (
+                <p role="status" className="mt-2 text-sm text-neutral-600">
+                    {status}
+                </p>
+            )}
+        </section>
+    );
+}
+
+export default function IdCard({
+    member,
+    isOwnCard,
+}: {
+    member: Member;
+    isOwnCard: boolean;
+}) {
     const { branding } = usePage<PageProps>().props;
     const shared = {
         member,
@@ -192,6 +238,8 @@ export default function IdCard({ member }: { member: Member }) {
                     <Back {...shared} />
                 </section>
             </div>
+
+            {isOwnCard && <ChangePhoto member={member} />}
 
             <p className="max-w-sm text-center text-sm text-neutral-600 print:hidden">
                 Prints the front and back as two card-sized pages, ready for
