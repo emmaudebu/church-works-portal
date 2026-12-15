@@ -9,9 +9,9 @@ import {
 import PhotoField from '@/Components/Members/PhotoField';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import PasswordInput from '@/Components/PasswordInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
@@ -250,9 +250,8 @@ export default function Register({
                                 htmlFor="password"
                                 value="Create a password"
                             />
-                            <TextInput
+                            <PasswordInput
                                 id="password"
-                                type="password"
                                 value={data.password}
                                 autoComplete="new-password"
                                 onChange={(e) =>
@@ -271,9 +270,8 @@ export default function Register({
                                 htmlFor="password_confirmation"
                                 value="Confirm password"
                             />
-                            <TextInput
+                            <PasswordInput
                                 id="password_confirmation"
-                                type="password"
                                 value={data.password_confirmation}
                                 autoComplete="new-password"
                                 onChange={(e) =>

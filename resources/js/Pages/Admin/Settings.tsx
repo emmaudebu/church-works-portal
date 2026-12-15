@@ -2108,9 +2108,8 @@ function PaystackForm({ paystack }: { paystack: PaystackSettings }) {
                         htmlFor="secret_key"
                         value="Secret key (leave empty to keep the saved one)"
                     />
-                    <TextInput
+                    <PasswordInput
                         id="secret_key"
-                        type="password"
                         autoComplete="off"
                         value={form.data.secret_key}
                         placeholder="sk_test_..."
@@ -2129,9 +2128,8 @@ function PaystackForm({ paystack }: { paystack: PaystackSettings }) {
                         htmlFor="paystack_password"
                         value="Your password, to confirm"
                     />
-                    <TextInput
+                    <PasswordInput
                         id="paystack_password"
-                        type="password"
                         autoComplete="current-password"
                         value={form.data.password}
                         onChange={(e) =>
@@ -2704,9 +2702,8 @@ function RolesPanel({
                         htmlFor="confirm_password"
                         value="Your password, to confirm"
                     />
-                    <TextInput
+                    <PasswordInput
                         id="confirm_password"
-                        type="password"
                         autoComplete="current-password"
                         value={form.data.password}
                         onChange={(e) =>
