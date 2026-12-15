@@ -1,18 +1,24 @@
 import TextInput from '@/Components/TextInput';
 import { Eye, EyeOff } from 'lucide-react';
-import { InputHTMLAttributes, useState } from 'react';
+import { forwardRef, InputHTMLAttributes, useState } from 'react';
 
 /** A password field with an eye button that shows or hides what was typed. */
-export default function PasswordInput({
-    className = '',
-    ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+export default forwardRef(function PasswordInput(
+    {
+        className = '',
+        ...props
+    }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+        isFocused?: boolean;
+    },
+    ref,
+) {
     const [visible, setVisible] = useState(false);
 
     return (
         <div className={`relative ${className}`}>
             <TextInput
                 {...props}
+                ref={ref}
                 type={visible ? 'text' : 'password'}
                 className="block w-full pr-11"
             />
@@ -31,4 +37,4 @@ export default function PasswordInput({
             </button>
         </div>
     );
-}
+});

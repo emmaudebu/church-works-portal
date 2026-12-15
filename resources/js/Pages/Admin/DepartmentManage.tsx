@@ -10,6 +10,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import MediaField from '@/Components/MediaField';
 import OfficersPanel, { Officer, Person } from '@/Components/OfficersPanel';
+import PasswordInput from '@/Components/PasswordInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
@@ -134,9 +135,8 @@ function BankForm({
                             htmlFor="bank_password"
                             value="Your password, to confirm"
                         />
-                        <TextInput
+                        <PasswordInput
                             id="bank_password"
-                            type="password"
                             autoComplete="current-password"
                             value={form.data.password}
                             onChange={(e) =>
