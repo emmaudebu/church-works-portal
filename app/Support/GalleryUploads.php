@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Department;
 use App\Models\DepartmentImage;
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -19,6 +20,21 @@ class GalleryUploads
     public const MAX_UPLOADS = 12;
 
     public const PERMISSION = 'upload_gallery';
+
+    /**
+     * The department whose gallery the person adds pictures to: their own, or
+     * the one a super admin is working in. Null when they may not add any.
+     */
+    public static function departmentFor(User $user): ?Department
+    {
+        if (! $user->canDo(self::PERMISSION)) {
+            return null;
+        }
+
+        $departmentId = $user->hasRole('super_admin') ? CurrentDepartment::forNewRecords($user) : $user->department_id;
+
+        return $departmentId ? Department::find($departmentId) : null;
+    }
 
     /**
      * The department's services that have started, which pictures can be from.

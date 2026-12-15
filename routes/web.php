@@ -91,6 +91,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/media', [MediaController::class, 'store'])->name('media.store');
         Route::get('/media/{media}', [MediaController::class, 'show'])->name('media.show');
         Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+        Route::post('/media/{media}/gallery', [MediaController::class, 'addToGallery'])->name('media.gallery');
 
         Route::get('/members', [MemberController::class, 'index'])->name('members');
         Route::get('/members/export', [MemberController::class, 'export'])->name('members.export');

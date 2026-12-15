@@ -1,10 +1,19 @@
 import DangerButton from '@/Components/DangerButton';
 import EmptyState from '@/Components/EmptyState';
-import { uploadBatches } from '@/Components/GalleryUploadForm';
+import {
+    EventOption,
+    newChoice,
+    OccasionChoice,
+    OccasionPicker,
+    occasionPayload,
+    ServiceOption,
+    uploadBatches,
+} from '@/Components/GalleryUploadForm';
 import InputError from '@/Components/InputError';
 import { MediaItem } from '@/Components/MediaField';
 import Modal from '@/Components/Modal';
 import Pagination, { PageLink } from '@/Components/Pagination';
+import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { photoSrcSet } from '@/lib/photos';
@@ -18,6 +27,79 @@ type LibraryItem = MediaItem & {
     uploaded_on: string;
 };
 
+/** The department gallery this person may add pictures to. */
+type GalleryChoices = {
+    department: string;
+    services: ServiceOption[];
+    events: EventOption[];
+};
+
+const OCCASION_FIELDS = ['service_id', 'event_name', 'event_date'];
+
+function occasionError(errors: Record<string, string>): string | undefined {
+    return Object.entries(errors).find(([key]) =>
+        OCCASION_FIELDS.some((field) => key.startsWith(field)),
+    )?.[1];
+}
+
+/** Puts a library picture into the gallery for the service or event chosen. */
+function AddToGallery({
+    item,
+    gallery,
+    inGallery,
+    onAdded,
+}: {
+    item: LibraryItem;
+    gallery: GalleryChoices;
+    inGallery: boolean;
+    onAdded: () => void;
+}) {
+    const errors = usePage().props.errors as Record<string, string>;
+    const [occasion, setOccasion] = useState<OccasionChoice>(() =>
+        newChoice(gallery.services),
+    );
+    const [adding, setAdding] = useState(false);
+
+    if (inGallery) {
+        return (
+            <p className="text-sm text-neutral-600">
+                Already in the {gallery.department} gallery.
+            </p>
+        );
+    }
+
+    const add = () => {
+        setAdding(true);
+
+        router.post(
+            route('admin.media.gallery', item.id),
+            occasionPayload(occasion),
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: onAdded,
+                onFinish: () => setAdding(false),
+            },
+        );
+    };
+
+    return (
+        <div className="space-y-3">
+            <OccasionPicker
+                id={`media-${item.id}-occasion`}
+                value={occasion}
+                onChange={setOccasion}
+                services={gallery.services}
+                events={gallery.events}
+            />
+            <InputError message={errors.gallery ?? occasionError(errors)} />
+            <PrimaryButton type="button" onClick={add} disabled={adding}>
+                Add to gallery
+            </PrimaryButton>
+        </div>
+    );
+}
+
 function fileSize(bytes: number): string {
     return bytes >= 1024 * 1024
         ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
@@ -26,12 +108,15 @@ function fileSize(bytes: number): string {
 
 function Details({
     item,
+    gallery,
     onClose,
 }: {
     item: LibraryItem;
+    gallery: GalleryChoices | null;
     onClose: () => void;
 }) {
     const [usages, setUsages] = useState<string[] | null>(null);
+    const [checked, setChecked] = useState(0);
     const [deletesOn, setDeletesOn] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -51,7 +136,7 @@ function Details({
                 setDeletesOn(result.deletes_on);
             })
             .catch(() => setUsages([]));
-    }, [item.id]);
+    }, [item.id, checked]);
 
     const link = new URL(item.url, window.location.origin).href;
 
@@ -135,6 +220,24 @@ function Details({
                     )}
                 </div>
 
+                {gallery && usages !== null && (
+                    <div>
+                        <h3 className="font-sans text-sm font-semibold">
+                            Gallery
+                        </h3>
+                        <div className="mt-1">
+                            <AddToGallery
+                                item={item}
+                                gallery={gallery}
+                                inGallery={usages.includes(
+                                    `${gallery.department} gallery`,
+                                )}
+                                onAdded={() => setChecked((count) => count + 1)}
+                            />
+                        </div>
+                    </div>
+                )}
+
                 <div className="flex flex-wrap gap-2">
                     <SecondaryButton onClick={copy}>
                         {copied ? (
@@ -176,9 +279,11 @@ function Details({
 
 export default function Media({
     search,
+    gallery,
     media,
 }: {
     search: string;
+    gallery: GalleryChoices | null;
     media: { data: LibraryItem[]; links: PageLink[]; total: number };
 }) {
     const errors = usePage().props.errors as Record<string, string>;
@@ -186,6 +291,10 @@ export default function Media({
     const [term, setTerm] = useState(search);
     const [uploading, setUploading] = useState<string | null>(null);
     const [open, setOpen] = useState<LibraryItem | null>(null);
+    const [toGallery, setToGallery] = useState(false);
+    const [occasion, setOccasion] = useState<OccasionChoice>(() =>
+        newChoice(gallery?.services ?? []),
+    );
 
     useEffect(() => {
         if (term === search) {
@@ -217,7 +326,12 @@ export default function Media({
 
             router.post(
                 route('admin.media.store'),
-                { images: batches[index] },
+                {
+                    images: batches[index],
+                    ...(toGallery
+                        ? { add_to_gallery: true, ...occasionPayload(occasion) }
+                        : {}),
+                },
                 {
                     forceFormData: true,
                     preserveScroll: true,
@@ -235,9 +349,9 @@ export default function Media({
         }
     };
 
-    const uploadError = Object.entries(errors).find(([key]) =>
-        key.startsWith('images'),
-    )?.[1];
+    const uploadError =
+        Object.entries(errors).find(([key]) => key.startsWith('images'))?.[1] ??
+        (open ? undefined : occasionError(errors));
 
     return (
         <AdminLayout>
@@ -287,6 +401,29 @@ export default function Media({
                 form asks for a picture, choose "Choose from library" to use one
                 of these instead of uploading it again.
             </p>
+            {gallery && (
+                <div className="mt-4 max-w-2xl space-y-3 rounded-lg border border-neutral-200 bg-white p-4">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <input
+                            type="checkbox"
+                            checked={toGallery}
+                            onChange={(e) => setToGallery(e.target.checked)}
+                            className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700"
+                        />
+                        Also add the pictures I upload to the{' '}
+                        {gallery.department} gallery
+                    </label>
+                    {toGallery && (
+                        <OccasionPicker
+                            id="upload-occasion"
+                            value={occasion}
+                            onChange={setOccasion}
+                            services={gallery.services}
+                            events={gallery.events}
+                        />
+                    )}
+                </div>
+            )}
             <InputError message={uploadError} className="mt-2" />
 
             <label className="relative mt-6 block max-w-md">
@@ -356,7 +493,13 @@ export default function Media({
                 onClose={() => setOpen(null)}
                 maxWidth="2xl"
             >
-                {open && <Details item={open} onClose={() => setOpen(null)} />}
+                {open && (
+                    <Details
+                        item={open}
+                        gallery={gallery}
+                        onClose={() => setOpen(null)}
+                    />
+                )}
             </Modal>
         </AdminLayout>
     );

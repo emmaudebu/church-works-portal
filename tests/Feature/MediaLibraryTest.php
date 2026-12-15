@@ -4,6 +4,7 @@ use App\Models\Department;
 use App\Models\DepartmentImage;
 use App\Models\Media;
 use App\Models\Post;
+use App\Models\Service;
 use App\Models\User;
 use App\Support\MediaLibrary;
 use App\Support\PostImage;
@@ -134,6 +135,69 @@ test('pictures can be uploaded straight into the library', function () {
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     expect(Media::pluck('name')->sort()->values()->all())->toBe(['a.jpg', 'b.png']);
+});
+
+test('pictures uploaded to the library can go into the gallery for a service at the same time', function () {
+    $service = Service::factory()->finished(2)->create(['department_id' => $this->technical->id]);
+
+    $this->actingAs($this->head)->post(route('admin.media.store'), [
+        'images' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+        'add_to_gallery' => true,
+        'service_id' => $service->id,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($this->technical->images()->pluck('image')->sort()->values()->all())->toBe(Media::pluck('path')->sort()->values()->all())
+        ->and($this->technical->images()->pluck('service_id')->unique()->all())->toBe([$service->id]);
+
+    $this->get(route('departments.gallery', $this->technical->slug))
+        ->assertInertia(fn (Assert $page) => $page->has('showcase', 2));
+});
+
+test('a library upload for the gallery needs the service or event, and saves nothing without it', function () {
+    $this->actingAs($this->head)->post(route('admin.media.store'), [
+        'images' => [UploadedFile::fake()->image('a.jpg')],
+        'add_to_gallery' => true,
+    ])->assertSessionHasErrors('service_id');
+
+    expect(Media::count())->toBe(0)
+        ->and(DepartmentImage::count())->toBe(0);
+});
+
+test('a library picture can be added to the gallery once, sharing its file', function () {
+    $stage = libraryPicture();
+
+    $this->actingAs($this->head)->post(route('admin.media.gallery', $stage), [
+        'event_name' => 'Carol night',
+        'event_date' => today()->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    $picture = $this->technical->images()->sole();
+
+    expect($picture->image)->toBe($stage->path)
+        ->and($picture->event_name)->toBe('Carol night')
+        ->and(MediaLibrary::usages($stage->path))->toBe(['Technical Department gallery']);
+
+    $this->post(route('admin.media.gallery', $stage), [
+        'event_name' => 'Carol night',
+        'event_date' => today()->toDateString(),
+    ])->assertSessionHasErrors('gallery');
+
+    expect(DepartmentImage::count())->toBe(1);
+});
+
+test('only people who upload to the gallery can add library pictures to it', function () {
+    $welfare = User::factory()->create(['department_id' => $this->technical->id])->assignRole('welfare_officer');
+    $stage = libraryPicture();
+
+    $this->actingAs($welfare)->get(route('admin.media'))
+        ->assertInertia(fn (Assert $page) => $page->where('gallery', null));
+
+    $this->post(route('admin.media.gallery', $stage), ['event_name' => 'Carol night', 'event_date' => today()->toDateString()])
+        ->assertForbidden();
+    $this->post(route('admin.media.store'), ['images' => [UploadedFile::fake()->image('a.jpg')], 'add_to_gallery' => true])
+        ->assertForbidden();
+
+    expect(DepartmentImage::count())->toBe(0);
 });
 
 test('an uploaded picture gets a copy 800 pixels wide for phones', function () {
