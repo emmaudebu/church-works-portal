@@ -54,6 +54,7 @@ class QrCodeController extends Controller
                 'photo_url' => $user->photoUrl(),
                 'qr_url' => route('qr.show', $user),
             ],
+            'isOwnCard' => $request->user()->is($user),
         ]);
     }
 
