@@ -1,5 +1,4 @@
 import EmptyState from '@/Components/EmptyState';
-import EventsCalendar, { CalendarEvent } from '@/Components/EventsCalendar';
 import Pagination, { PageLink } from '@/Components/Pagination';
 import PostCard from '@/Components/PostCard';
 import PageHero from '@/Components/Site/PageHero';
@@ -18,13 +17,11 @@ const TABS = [
 export default function Feed({
     type,
     posts,
-    calendar,
     heroImages,
 }: {
     type: string | null;
     heroImages: string[];
     posts: { data: PostCardData[]; links: PageLink[] };
-    calendar: CalendarEvent[];
 }) {
     const current = TABS.findIndex((tab) => tab.type === type);
 
@@ -65,8 +62,6 @@ export default function Feed({
                     </Link>
                 ))}
             </nav>
-
-            {type === 'event' && <EventsCalendar events={calendar} />}
 
             {posts.data.length === 0 ? (
                 <EmptyState icon={Newspaper} message="Nothing here yet." />

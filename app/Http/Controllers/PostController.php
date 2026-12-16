@@ -30,18 +30,6 @@ class PostController extends Controller
                 ->paginate(12)
                 ->withQueryString()
                 ->through(fn (Post $post) => $post->toCard()),
-            'calendar' => $type === 'event'
-                ? Post::visibleTo($user)
-                    ->where('type', 'event')
-                    ->where('event_date', '>=', now()->subMonths(6))
-                    ->orderBy('event_date')
-                    ->get()
-                    ->map(fn (Post $post) => [
-                        'id' => $post->id,
-                        'title' => $post->title,
-                        'date' => $post->event_date->toDateString(),
-                    ])
-                : [],
         ]);
     }
 

@@ -1,5 +1,4 @@
 import EmptyState from '@/Components/EmptyState';
-import EventsCalendar, { CalendarEvent } from '@/Components/EventsCalendar';
 import Pagination, { PageLink } from '@/Components/Pagination';
 import PostCard from '@/Components/PostCard';
 import PageHero from '@/Components/Site/PageHero';
@@ -48,13 +47,11 @@ const TABS = [
 export default function News({
     type,
     posts,
-    calendar,
     heroImages,
 }: {
     type: string | null;
     heroImages: string[];
     posts: { data: PostCardData[]; links: PageLink[]; current_page: number };
-    calendar: CalendarEvent[];
 }) {
     const { user } = usePage<PageProps>().props.auth;
     const page = PAGES[type ?? 'all'];
@@ -101,12 +98,6 @@ export default function News({
                     ))}
                     </div>
                 </nav>
-
-                {type === 'event' && (
-                    <div className="mx-auto max-w-lg">
-                        <EventsCalendar events={calendar} />
-                    </div>
-                )}
 
                 {posts.data.length === 0 ? (
                     <EmptyState icon={Newspaper} message="Nothing here yet." />
