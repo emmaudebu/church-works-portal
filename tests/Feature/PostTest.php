@@ -210,7 +210,7 @@ test('the feed filters by type', function () {
     Post::factory()->announcement()->create(['department_id' => $this->technical->id]);
 
     $this->actingAs($this->member)->get(route('member.events', ['type' => 'event']))
-        ->assertInertia(fn (Assert $page) => $page->has('posts.data', 1)->has('calendar', 1));
+        ->assertInertia(fn (Assert $page) => $page->has('posts.data', 1)->missing('calendar'));
 });
 
 test('the landing page shows the latest three public posts and no announcements', function () {
@@ -230,7 +230,7 @@ test('the public news page lists news and events but not announcements or drafts
     Post::factory()->draft()->create(['department_id' => $this->technical->id]);
 
     $this->get(route('news'))->assertInertia(fn (Assert $page) => $page->component('Site/News')->has('posts.data', 2));
-    $this->get(route('news', ['type' => 'event']))->assertInertia(fn (Assert $page) => $page->has('posts.data', 1)->has('calendar', 1));
+    $this->get(route('news', ['type' => 'event']))->assertInertia(fn (Assert $page) => $page->has('posts.data', 1)->missing('calendar'));
 });
 
 test('announcements on the news page need a login and stay in the department', function () {
