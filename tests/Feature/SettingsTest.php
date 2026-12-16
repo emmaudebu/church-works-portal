@@ -200,6 +200,8 @@ test('new times apply to upcoming services but not to ones already used', functi
 });
 
 test('removing a recurring service removes its unused upcoming services', function () {
+    $this->travelTo('2026-11-03 10:00:00');
+
     ServiceGenerator::generate();
 
     $this->actingAs($this->superAdmin)->put(route('admin.settings.services'), recurring(
