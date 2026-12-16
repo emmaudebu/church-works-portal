@@ -7,6 +7,7 @@ import OfflineBanner from './Components/OfflineBanner';
 import { smoothScrollAnchorLinks } from './lib/anchors';
 import { listenForInstallPrompt } from './lib/install';
 import { forgetPrefetchedPagesAfterChanges } from './lib/prefetch';
+import { loadPageOrRepair } from './lib/repair';
 
 const appName =
     document.querySelector<HTMLMetaElement>('meta[name="app-name"]')?.content ??
@@ -30,9 +31,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 createInertiaApp({
     title: (title) => `${title} · ${appName}`,
     resolve: (name) =>
-        resolvePageComponent(
-            `./Pages/${name}.tsx`,
-            import.meta.glob('./Pages/**/*.tsx'),
+        loadPageOrRepair(() =>
+            resolvePageComponent(
+                `./Pages/${name}.tsx`,
+                import.meta.glob('./Pages/**/*.tsx'),
+            ),
         ),
     setup({ el, App, props }) {
         const root = createRoot(el);
