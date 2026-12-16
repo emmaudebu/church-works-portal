@@ -5,11 +5,10 @@
 
     RewriteEngine On
 
-    # Send the old, misspelled and www addresses to the main one, over HTTPS.
+    # Send the misspelled and www addresses to the main one, over HTTPS.
     # Certificate checks under /.well-known are left alone so SSL keeps renewing.
     RewriteCond %{REQUEST_URI} !^/\.well-known/
     RewriteCond %{HTTP_HOST} ^(www\.)?convenantworkers\.com$ [NC,OR]
-    RewriteCond %{HTTP_HOST} ^demo\.desimpleproducts\.com$ [NC,OR]
     RewriteCond %{HTTP_HOST} ^www\.covenantworkers\.com$ [NC,OR]
     RewriteCond %{HTTP_HOST}#%{HTTPS} ^covenantworkers\.com#off$ [NC]
     RewriteRule ^ https://covenantworkers.com%{REQUEST_URI} [L,R=301]
