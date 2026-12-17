@@ -250,6 +250,25 @@ class Settings
         ]));
     }
 
+    /**
+     * What the printed ID cards say about the church. The name falls back to
+     * the church name until one is set for the cards.
+     *
+     * @return array{church_name: string, tagline: ?string, branch: ?string, signature_url: ?string}
+     */
+    public static function idCard(): array
+    {
+        $card = self::get('id_card', []);
+        $signature = self::get('id_card_signature');
+
+        return [
+            'church_name' => ($card['church_name'] ?? null) ?: self::churchName(),
+            'tagline' => $card['tagline'] ?? null,
+            'branch' => $card['branch'] ?? null,
+            'signature_url' => $signature ? Storage::disk('public')->url($signature) : null,
+        ];
+    }
+
     public static function logoUrl(string $variant): string
     {
         $path = self::get("logo_{$variant}");

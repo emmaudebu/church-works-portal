@@ -34,6 +34,7 @@ test('only super admins can use settings', function (string $user) {
     $this->actingAs($actor)->get('/admin/settings')->assertForbidden();
     $this->actingAs($actor)->put(route('admin.settings.colors'), $this->colors)->assertForbidden();
     $this->actingAs($actor)->post(route('admin.settings.branding'), ['church_name' => 'X'])->assertForbidden();
+    $this->actingAs($actor)->post(route('admin.settings.id-card'), ['church_name' => 'X'])->assertForbidden();
     $this->actingAs($actor)->post(route('admin.settings.super-admins.store'), ['user_id' => $actor->id, 'password' => 'password'])->assertForbidden();
 
     expect($actor->fresh()->hasRole('super_admin'))->toBeFalse()
@@ -79,6 +80,58 @@ test('saving without choosing a logo keeps the current one', function () {
     $this->actingAs($this->superAdmin)->post(route('admin.settings.branding'), ['church_name' => 'Church']);
 
     expect(Settings::get('logo_light'))->toBe('branding/keep.png');
+});
+
+test('id cards use the church name until their own details are set', function () {
+    $this->actingAs($this->member)->get(route('id-card', $this->member))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('card.church_name', 'Covenant Technical Department')
+            ->where('card.branch', null)
+            ->where('card.signature_url', null));
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.id-card'), [
+        'church_name' => 'Living Faith Church',
+        'tagline' => 'A.K.A Winners Chapel',
+        'branch' => 'Morogbo',
+        'signature' => UploadedFile::fake()->image('signature.png', 900, 300),
+    ])->assertSessionHasNoErrors();
+
+    $signature = Settings::get('id_card_signature');
+    Storage::disk('public')->assertExists($signature);
+
+    $this->actingAs($this->member)->get(route('id-card', $this->member))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('card.church_name', 'Living Faith Church')
+            ->where('card.tagline', 'A.K.A Winners Chapel')
+            ->where('card.branch', 'Morogbo')
+            ->where('card.signature_url', Storage::disk('public')->url($signature)));
+});
+
+test('the id card signature is kept until it is replaced or removed', function () {
+    $details = ['church_name' => 'Living Faith Church'];
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.id-card'), [...$details, 'signature' => UploadedFile::fake()->image('one.png')]);
+    $first = Settings::get('id_card_signature');
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.id-card'), $details);
+    expect(Settings::get('id_card_signature'))->toBe($first);
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.id-card'), [...$details, 'signature' => UploadedFile::fake()->image('two.png')]);
+    Storage::disk('public')->assertMissing($first);
+    $second = Settings::get('id_card_signature');
+
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.id-card'), [...$details, 'remove_signature' => true]);
+    Storage::disk('public')->assertMissing($second);
+    expect(Settings::idCard()['signature_url'])->toBeNull();
+});
+
+test('an id card signature must be a picture', function () {
+    $this->actingAs($this->superAdmin)->post(route('admin.settings.id-card'), [
+        'church_name' => 'Living Faith Church',
+        'signature' => UploadedFile::fake()->createWithContent('x.svg', '<svg onload="alert(1)"/>'),
+    ])->assertSessionHasErrors('signature');
+
+    expect(Settings::get('id_card_signature'))->toBeNull();
 });
 
 test('an svg can not be uploaded as a logo', function () {
