@@ -4,7 +4,7 @@ export interface User {
     phone: string | null;
     email: string | null;
     email_verified_at?: string;
-    status: 'pending' | 'active' | 'suspended';
+    status: "pending" | "active" | "suspended";
     roles: string[];
     is_admin: boolean;
     office: string | null;
@@ -22,7 +22,7 @@ export interface Department {
     slug: string;
     icon: string | null;
     description: string | null;
-    status: 'active' | 'coming_soon';
+    status: "active" | "coming_soon";
     members_count: number;
     about: string | null;
     about_label: string | null;
@@ -39,7 +39,7 @@ export interface Department {
 export interface DepartmentContext {
     current_id: number | null;
     current_name: string | null;
-    options: Pick<Department, 'id' | 'name'>[] | null;
+    options: Pick<Department, "id" | "name">[] | null;
 }
 
 export interface HomeSlide {
@@ -52,8 +52,8 @@ export interface HomeSlide {
 }
 
 export interface HeroSettings {
-    width: 'full' | 'wide' | 'standard';
-    height: 'photo' | 'screen' | 'custom';
+    width: "full" | "wide" | "standard";
+    height: "photo" | "screen" | "custom";
     custom_height: number;
     overlay_color: string;
     overlay_opacity: number;
@@ -132,9 +132,9 @@ export interface SitePopupData {
     image_url: string;
     link: string | null;
     alt: string;
-    frequency: 'every_page' | 'every_visit' | 'daily';
+    frequency: "every_page" | "every_visit" | "daily";
     max_views: number | null;
-    transition: 'fade' | 'zoom' | 'slide-up' | 'slide-down' | 'bounce' | 'flip';
+    transition: "fade" | "zoom" | "slide-up" | "slide-down" | "bounce" | "flip";
     delay: number;
     version: number;
 }
@@ -153,7 +153,7 @@ export interface Branding {
     logo_dark_url: string;
 }
 
-export type MemberStatus = User['status'];
+export type MemberStatus = User["status"];
 
 export interface MemberRow {
     id: number;
@@ -193,7 +193,18 @@ export interface MemberProfile {
     next_of_kin_phone: string | null;
     occupation: string | null;
     technical_skills: string[] | null;
+    has_technical_experience: boolean | null;
     marital_status: string | null;
+    born_again: boolean | null;
+    born_again_on: string | null;
+    baptized: boolean | null;
+    baptized_on: string | null;
+    foundation_class_on: string | null;
+    wofbi_levels: string[] | null;
+    guarantor_name: string | null;
+    guarantor_phone: string | null;
+    guarantor_address: string | null;
+    declared_at: string | null;
     admin_notes?: string | null;
 }
 
@@ -221,7 +232,7 @@ export interface MemberRecord {
 
 export interface PostCard {
     id: number;
-    type: 'news' | 'event' | 'announcement';
+    type: "news" | "event" | "announcement";
     title: string;
     venue: string | null;
     excerpt: string;
@@ -232,7 +243,7 @@ export interface PostCard {
     date_label: string;
 }
 
-export type ElectionStatus = 'upcoming' | 'open' | 'closed';
+export type ElectionStatus = "upcoming" | "open" | "closed";
 
 export interface BallotCandidate {
     id: number;
