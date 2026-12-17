@@ -279,3 +279,12 @@ test('the registration email is not sent when switched off', function () {
 
     Notification::assertNotSentTo(User::firstWhere('email', 'new.member@example.com'), RegistrationReceived::class);
 });
+
+test('the waiting page says an approval email is coming only when that email is on', function () {
+    $this->get(route('register.pending'))
+        ->assertInertia(fn ($page) => $page->component('Auth/AwaitingApproval')->where('emailsApproval', true)->has('church.name'));
+
+    Settings::set('mail', ['emails' => ['account_approved' => false]]);
+
+    $this->get(route('register.pending'))->assertInertia(fn ($page) => $page->where('emailsApproval', false));
+});
