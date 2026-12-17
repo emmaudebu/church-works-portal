@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ScannerController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\VisitorController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ElectionController;
@@ -163,6 +164,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::put('/best-member', [BestMemberController::class, 'update'])->name('best-member.update');
             Route::post('/best-member/recalculate', [BestMemberController::class, 'recalculate'])->name('best-member.recalculate');
+
+            Route::get('/visitors', VisitorController::class)->name('visitors');
 
             Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
             Route::post('/settings/branding', [SettingsController::class, 'updateBranding'])->name('settings.branding');
