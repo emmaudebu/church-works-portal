@@ -112,6 +112,15 @@ export default {
                     from: { backgroundPosition: '200% center' },
                     to: { backgroundPosition: '-200% center' },
                 },
+                hourglass: {
+                    '0%, 40%': { transform: 'rotate(0deg)' },
+                    '50%, 90%': { transform: 'rotate(180deg)' },
+                    '100%': { transform: 'rotate(360deg)' },
+                },
+                sweep: {
+                    from: { transform: 'translateX(-100%)' },
+                    to: { transform: 'translateX(250%)' },
+                },
                 glow: {
                     '0%, 100%': { opacity: 0.35, transform: 'scale(1)' },
                     '50%': { opacity: 0.7, transform: 'scale(1.15)' },
@@ -208,6 +217,8 @@ export default {
                 twinkle: 'twinkle 2.8s ease-in-out infinite',
                 shimmer: 'shimmer 6s linear infinite',
                 glow: 'glow 4s ease-in-out infinite',
+                hourglass: 'hourglass 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite',
+                sweep: 'sweep 1.8s ease-in-out infinite',
                 'toast-left': 'toast-left 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
                 'toast-right': 'toast-right 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
                 'toast-top': 'toast-top 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',

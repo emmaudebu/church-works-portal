@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\RegistrationReceived;
 use App\Rules\Turnstile;
 use App\Support\Certificates;
+use App\Support\MailSettings;
 use App\Support\MemberPhoto;
 use App\Support\Settings;
 use Illuminate\Auth\Events\Registered;
@@ -86,6 +87,9 @@ class RegisteredUserController extends Controller
      */
     public function pending(): Response
     {
-        return Inertia::render('Auth/AwaitingApproval');
+        return Inertia::render('Auth/AwaitingApproval', [
+            'church' => Settings::churchHeading(),
+            'emailsApproval' => MailSettings::sends('account_approved'),
+        ]);
     }
 }
