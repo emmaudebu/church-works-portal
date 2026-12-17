@@ -251,6 +251,18 @@ class Settings
     }
 
     /**
+     * The church name and branch shown at the top of the login and registration pages.
+     *
+     * @return array{name: string, branch: string|null}
+     */
+    public static function churchHeading(): array
+    {
+        $card = self::idCard();
+
+        return ['name' => $card['church_name'], 'branch' => $card['branch']];
+    }
+
+    /**
      * What the printed ID cards say about the church. The name falls back to
      * the church name until one is set for the cards.
      *

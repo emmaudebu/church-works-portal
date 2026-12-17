@@ -27,10 +27,8 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
-        $card = Settings::idCard();
-
         return Inertia::render('Auth/Register', [
-            'church' => ['name' => $card['church_name'], 'branch' => $card['branch']],
+            'church' => Settings::churchHeading(),
             'departments' => Department::where('status', 'active')
                 ->with('units:id,department_id,name')
                 ->orderBy('name')

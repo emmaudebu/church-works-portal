@@ -1,11 +1,17 @@
 <?php
 
 use App\Models\User;
+use App\Support\Settings;
+use Inertia\Testing\AssertableInertia as Assert;
 
-test('login screen can be rendered', function () {
-    $response = $this->get('/login');
+test('login screen can be rendered with the church name and branch', function () {
+    Settings::set('id_card', ['church_name' => 'Living Faith Church', 'branch' => 'Morogbo']);
 
-    $response->assertStatus(200);
+    $this->get('/login')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Auth/Login')
+            ->where('church', ['name' => 'Living Faith Church', 'branch' => 'Morogbo']));
 });
 
 test('users can authenticate using the login screen', function () {

@@ -1,5 +1,5 @@
-import InputError from "@/Components/InputError";
-import InputLabel from "@/Components/InputLabel";
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
 import {
     bioDataFrom,
     BioData,
@@ -9,14 +9,14 @@ import {
     ExtraFields,
     GuarantorFields,
     PersonalFields,
-} from "@/Components/Members/Fields";
-import PhotoField from "@/Components/Members/PhotoField";
-import PrimaryButton from "@/Components/PrimaryButton";
-import TextInput from "@/Components/TextInput";
-import AdminLayout from "@/Layouts/AdminLayout";
-import { MemberRecord } from "@/types";
-import { Head, Link, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
+} from '@/Components/Members/Fields';
+import PhotoField from '@/Components/Members/PhotoField';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
+import AdminLayout from '@/Layouts/AdminLayout';
+import { MemberRecord } from '@/types';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { FormEventHandler } from 'react';
 
 export default function Edit({
     member,
@@ -36,9 +36,9 @@ export default function Edit({
         }
     >({
         ...bioDataFrom(member),
-        _method: "patch",
-        member_id: member.member_id ?? "",
-        department_id: String(member.department_id ?? ""),
+        _method: 'patch',
+        member_id: member.member_id ?? '',
+        department_id: String(member.department_id ?? ''),
         photo: null,
     });
 
@@ -51,7 +51,7 @@ export default function Edit({
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        post(route("admin.members.update", member.id), { forceFormData: true });
+        post(route('admin.members.update', member.id), { forceFormData: true });
     };
 
     return (
@@ -67,7 +67,7 @@ export default function Edit({
                         name={data.full_name}
                         currentUrl={member.photo_url}
                         error={errors.photo}
-                        onChange={(file) => setData("photo", file)}
+                        onChange={(file) => setData('photo', file)}
                     />
                     <PersonalFields form={form} emailRequired={false} />
                 </section>
@@ -79,7 +79,7 @@ export default function Edit({
                             id="member_id"
                             value={data.member_id}
                             onChange={(e) =>
-                                setData("member_id", e.target.value)
+                                setData('member_id', e.target.value)
                             }
                             required
                             className="mt-1 block w-full"
@@ -100,7 +100,7 @@ export default function Edit({
                                 value={data.department_id}
                                 required
                                 onChange={(e) =>
-                                    setData("department_id", e.target.value)
+                                    setData('department_id', e.target.value)
                                 }
                                 className="mt-1 block w-full rounded-lg border-neutral-200 focus:border-primary-700 focus:ring-primary-700"
                             >
@@ -142,7 +142,7 @@ export default function Edit({
                         Save changes
                     </PrimaryButton>
                     <Link
-                        href={route("admin.members.show", member.id)}
+                        href={route('admin.members.show', member.id)}
                         className="text-sm text-neutral-600 underline"
                     >
                         Cancel

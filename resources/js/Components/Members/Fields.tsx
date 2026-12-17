@@ -1,7 +1,7 @@
-import InputError from "@/Components/InputError";
-import InputLabel from "@/Components/InputLabel";
-import TextInput from "@/Components/TextInput";
-import { ChangeEvent, PropsWithChildren, useState } from "react";
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import TextInput from '@/Components/TextInput';
+import { ChangeEvent, PropsWithChildren, useState } from 'react';
 
 const MAX_CERTIFICATE_BYTES = 8 * 1024 * 1024;
 
@@ -37,11 +37,11 @@ export type BioData = {
 };
 
 type Answer =
-    | "born_again"
-    | "baptized"
-    | "foundation_class_done"
-    | "wofbi_done"
-    | "has_technical_experience";
+    | 'born_again'
+    | 'baptized'
+    | 'foundation_class_done'
+    | 'wofbi_done'
+    | 'has_technical_experience';
 
 export type BioFormProps = {
     data: BioData;
@@ -50,22 +50,22 @@ export type BioFormProps = {
 };
 
 const selectClass =
-    "mt-1 block w-full rounded-lg border-neutral-200 focus:border-primary-700 focus:ring-primary-700";
+    'mt-1 block w-full rounded-lg border-neutral-200 focus:border-primary-700 focus:ring-primary-700';
 
 export const WOFBI_LEVELS = [
-    { value: "bcc", short: "BCC", name: "Basic Certificate Course" },
-    { value: "lcc", short: "LCC", name: "Leadership Certificate Course" },
-    { value: "ldc", short: "LDC", name: "Leadership Diploma Course" },
+    { value: 'bcc', short: 'BCC', name: 'Basic Certificate Course' },
+    { value: 'lcc', short: 'LCC', name: 'Leadership Certificate Course' },
+    { value: 'ldc', short: 'LDC', name: 'Leadership Diploma Course' },
 ];
 
 const SKILLS = [
-    "Sound mixing",
-    "Video editing",
-    "Camera",
-    "Live streaming",
-    "Lighting",
-    "Graphics",
-    "Presentation software",
+    'Sound mixing',
+    'Video editing',
+    'Camera',
+    'Live streaming',
+    'Lighting',
+    'Graphics',
+    'Presentation software',
 ];
 
 function Field({
@@ -87,7 +87,7 @@ function Text({
     form,
     name,
     label,
-    type = "text",
+    type = 'text',
     required = false,
     ...props
 }: {
@@ -173,8 +173,8 @@ function Question({
         <fieldset
             className={`rounded-xl border p-4 transition ${
                 answer
-                    ? "border-emerald-200 bg-emerald-50/60"
-                    : "border-neutral-200 bg-white"
+                    ? 'border-emerald-200 bg-emerald-50/60'
+                    : 'border-neutral-200 bg-white'
             }`}
         >
             <legend className="sr-only">{label}</legend>
@@ -192,9 +192,9 @@ function Question({
                             className={`flex min-w-16 cursor-pointer items-center justify-center rounded-full border px-4 py-1.5 text-sm font-semibold transition focus-within:ring-2 focus-within:ring-primary-700 focus-within:ring-offset-1 ${
                                 answer === value
                                     ? value
-                                        ? "border-emerald-600 bg-emerald-600 text-white"
-                                        : "border-neutral-600 bg-neutral-600 text-white"
-                                    : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-600"
+                                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                                        : 'border-neutral-600 bg-neutral-600 text-white'
+                                    : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-600'
                             }`}
                         >
                             <input
@@ -204,7 +204,7 @@ function Question({
                                 onChange={() => form.set(name, value)}
                                 className="sr-only"
                             />
-                            {value ? "Yes" : "No"}
+                            {value ? 'Yes' : 'No'}
                         </label>
                     ))}
                 </div>
@@ -221,10 +221,10 @@ function CertificateUpload({
     form,
     certificate,
     certificateUrl,
-    label = "Upload your certificate (PDF or photo)",
+    label = 'Upload your certificate (PDF or photo)',
 }: {
     form: BioFormProps;
-    certificate: "foundation_certificate" | "wofbi_certificate";
+    certificate: 'foundation_certificate' | 'wofbi_certificate';
     certificateUrl?: string | null;
     label?: string;
 }) {
@@ -239,7 +239,7 @@ function CertificateUpload({
         form.set(certificate, fits ? file : null);
 
         if (!fits) {
-            e.target.value = "";
+            e.target.value = '';
         }
     };
 
@@ -273,7 +273,7 @@ function CertificateUpload({
             <InputError
                 message={
                     tooLarge
-                        ? "That file is too large. Please use one up to 8 MB."
+                        ? 'That file is too large. Please use one up to 8 MB.'
                         : form.errors[certificate]
                 }
                 className="mt-2"
@@ -287,7 +287,7 @@ function WofbiLevels({ form }: { form: BioFormProps }) {
 
     const toggle = (level: string) =>
         form.set(
-            "wofbi_levels",
+            'wofbi_levels',
             levels.includes(level)
                 ? levels.filter((item) => item !== level)
                 : [...levels, level],
@@ -304,8 +304,8 @@ function WofbiLevels({ form }: { form: BioFormProps }) {
                         key={level.value}
                         className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition focus-within:ring-2 focus-within:ring-primary-700 ${
                             levels.includes(level.value)
-                                ? "border-primary-700 bg-primary-700 text-white"
-                                : "border-neutral-200 bg-white hover:border-primary-700"
+                                ? 'border-primary-700 bg-primary-700 text-white'
+                                : 'border-neutral-200 bg-white hover:border-primary-700'
                         }`}
                     >
                         <input
@@ -329,12 +329,12 @@ function WofbiLevels({ form }: { form: BioFormProps }) {
 }
 
 function SkillsInput({ form }: { form: BioFormProps }) {
-    const [draft, setDraft] = useState("");
+    const [draft, setDraft] = useState('');
     const skills = form.data.technical_skills;
 
     const toggle = (skill: string) =>
         form.set(
-            "technical_skills",
+            'technical_skills',
             skills.includes(skill)
                 ? skills.filter((item) => item !== skill)
                 : [...skills, skill],
@@ -347,7 +347,7 @@ function SkillsInput({ form }: { form: BioFormProps }) {
             toggle(skill);
         }
 
-        setDraft("");
+        setDraft('');
     };
 
     return (
@@ -365,8 +365,8 @@ function SkillsInput({ form }: { form: BioFormProps }) {
                         onClick={() => toggle(skill)}
                         className={`rounded-full border px-3 py-1 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 ${
                             skills.includes(skill)
-                                ? "border-primary-700 bg-primary-700 text-white"
-                                : "border-neutral-200 text-neutral-600"
+                                ? 'border-primary-700 bg-primary-700 text-white'
+                                : 'border-neutral-200 text-neutral-600'
                         }`}
                     >
                         {skill}
@@ -381,7 +381,7 @@ function SkillsInput({ form }: { form: BioFormProps }) {
                     setDraft(e.target.value)
                 }
                 onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+                    if (e.key === 'Enter') {
                         e.preventDefault();
                         addDraft();
                     }
@@ -423,7 +423,7 @@ export function PersonalFields({
                 form={form}
                 name="gender"
                 label="Gender"
-                options={["Male", "Female"]}
+                options={['Male', 'Female']}
                 required
             />
             <Text
@@ -476,7 +476,7 @@ export function UnitFields({
                         id="unit"
                         value={form.data.unit}
                         required
-                        onChange={(e) => form.set("unit", e.target.value)}
+                        onChange={(e) => form.set('unit', e.target.value)}
                         className={selectClass}
                     >
                         <option value="">Choose</option>
@@ -491,7 +491,7 @@ export function UnitFields({
                         id="unit"
                         value={form.data.unit}
                         onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                            form.set("unit", e.target.value)
+                            form.set('unit', e.target.value)
                         }
                         required
                         className="mt-1 block w-full"
@@ -626,7 +626,7 @@ export function MaritalStatusField({
             form={form}
             name="marital_status"
             label="Marital status"
-            options={["Single", "Married", "Widowed", "Divorced"]}
+            options={['Single', 'Married', 'Widowed', 'Divorced']}
             required={required}
         />
     );
@@ -728,35 +728,35 @@ export function bioDataFrom(member: {
 
     return {
         full_name: member.full_name,
-        gender: member.gender ?? "",
-        date_of_birth: member.date_of_birth ?? "",
-        phone: member.phone ?? "+234",
-        email: member.email ?? "",
-        address: member.address ?? "",
-        unit: member.unit ?? "",
-        date_joined: member.date_joined ?? "",
+        gender: member.gender ?? '',
+        date_of_birth: member.date_of_birth ?? '',
+        phone: member.phone ?? '+234',
+        email: member.email ?? '',
+        address: member.address ?? '',
+        unit: member.unit ?? '',
+        date_joined: member.date_joined ?? '',
         foundation_class_done: member.foundation_class_done,
-        foundation_class_on: member.profile?.foundation_class_on ?? "",
+        foundation_class_on: member.profile?.foundation_class_on ?? '',
         wofbi_done: member.wofbi_done,
         wofbi_levels: member.profile?.wofbi_levels ?? [],
         foundation_certificate: null,
         wofbi_certificate: null,
         born_again: member.profile?.born_again ?? null,
-        born_again_on: member.profile?.born_again_on ?? "",
+        born_again_on: member.profile?.born_again_on ?? '',
         baptized: member.profile?.baptized ?? null,
-        baptized_on: member.profile?.baptized_on ?? "",
-        next_of_kin_name: member.profile?.next_of_kin_name ?? "",
+        baptized_on: member.profile?.baptized_on ?? '',
+        next_of_kin_name: member.profile?.next_of_kin_name ?? '',
         next_of_kin_relationship:
-            member.profile?.next_of_kin_relationship ?? "",
-        next_of_kin_phone: member.profile?.next_of_kin_phone ?? "+234",
-        occupation: member.profile?.occupation ?? "",
+            member.profile?.next_of_kin_relationship ?? '',
+        next_of_kin_phone: member.profile?.next_of_kin_phone ?? '+234',
+        occupation: member.profile?.occupation ?? '',
         has_technical_experience:
             member.profile?.has_technical_experience ??
             (skills.length > 0 ? true : null),
         technical_skills: skills,
-        marital_status: member.profile?.marital_status ?? "",
-        guarantor_name: member.profile?.guarantor_name ?? "",
-        guarantor_phone: member.profile?.guarantor_phone ?? "",
-        guarantor_address: member.profile?.guarantor_address ?? "",
+        marital_status: member.profile?.marital_status ?? '',
+        guarantor_name: member.profile?.guarantor_name ?? '',
+        guarantor_phone: member.profile?.guarantor_phone ?? '',
+        guarantor_address: member.profile?.guarantor_address ?? '',
     };
 }

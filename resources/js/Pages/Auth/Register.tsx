@@ -9,18 +9,18 @@ import {
     PersonalFields,
     UnitFields,
     WOFBI_LEVELS,
-} from "@/Components/Members/Fields";
-import PhotoField from "@/Components/Members/PhotoField";
-import InputError from "@/Components/InputError";
-import InputLabel from "@/Components/InputLabel";
-import PasswordInput from "@/Components/PasswordInput";
-import PrimaryButton from "@/Components/PrimaryButton";
-import SecondaryButton from "@/Components/SecondaryButton";
-import TextInput from "@/Components/TextInput";
-import TurnstileField from "@/Components/TurnstileField";
-import GuestLayout from "@/Layouts/GuestLayout";
-import { PageProps } from "@/types";
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
+} from '@/Components/Members/Fields';
+import ChurchBanner, { ChurchDetails } from '@/Components/ChurchBanner';
+import PhotoField from '@/Components/Members/PhotoField';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PasswordInput from '@/Components/PasswordInput';
+import PrimaryButton from '@/Components/PrimaryButton';
+import SecondaryButton from '@/Components/SecondaryButton';
+import TextInput from '@/Components/TextInput';
+import TurnstileField from '@/Components/TurnstileField';
+import GuestLayout from '@/Layouts/GuestLayout';
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Briefcase,
     Camera,
@@ -34,7 +34,7 @@ import {
     ShieldCheck,
     UserRound,
     Users,
-} from "lucide-react";
+} from 'lucide-react';
 import {
     ChangeEvent,
     FormEventHandler,
@@ -42,74 +42,74 @@ import {
     useEffect,
     useRef,
     useState,
-} from "react";
+} from 'react';
 
 /**
  * Each step has its own colour so people can see where they are at a glance.
  */
 const STEPS = [
     {
-        title: "Personal details",
-        short: "You",
-        badge: "bg-primary-700 text-white",
-        soft: "bg-primary-50 text-primary-700",
+        title: 'Personal details',
+        short: 'You',
+        badge: 'bg-primary-700 text-white',
+        soft: 'bg-primary-50 text-primary-700',
     },
     {
-        title: "Church and faith",
-        short: "Faith",
-        badge: "bg-amber-500 text-white",
-        soft: "bg-amber-50 text-amber-700",
+        title: 'Church and faith',
+        short: 'Faith',
+        badge: 'bg-amber-500 text-white',
+        soft: 'bg-amber-50 text-amber-700',
     },
     {
-        title: "Skills, next of kin and guarantor",
-        short: "Guarantor",
-        badge: "bg-emerald-600 text-white",
-        soft: "bg-emerald-50 text-emerald-700",
+        title: 'Skills, next of kin and guarantor',
+        short: 'Guarantor',
+        badge: 'bg-emerald-600 text-white',
+        soft: 'bg-emerald-50 text-emerald-700',
     },
     {
-        title: "Passport and declaration",
-        short: "Sign",
-        badge: "bg-sky-600 text-white",
-        soft: "bg-sky-50 text-sky-700",
+        title: 'Passport and declaration',
+        short: 'Sign',
+        badge: 'bg-sky-600 text-white',
+        soft: 'bg-sky-50 text-sky-700',
     },
 ];
 
 const FIELDS_BY_STEP = [
     [
-        "surname",
-        "first_name",
-        "middle_name",
-        "full_name",
-        "gender",
-        "date_of_birth",
-        "marital_status",
-        "phone",
-        "email",
-        "address",
+        'surname',
+        'first_name',
+        'middle_name',
+        'full_name',
+        'gender',
+        'date_of_birth',
+        'marital_status',
+        'phone',
+        'email',
+        'address',
     ],
     [
-        "department_id",
-        "unit",
-        "date_joined",
-        "born_again",
-        "born_again_on",
-        "baptized",
-        "baptized_on",
-        "foundation_class_on",
-        "foundation_certificate",
-        "wofbi_levels",
-        "wofbi_certificate",
+        'department_id',
+        'unit',
+        'date_joined',
+        'born_again',
+        'born_again_on',
+        'baptized',
+        'baptized_on',
+        'foundation_class_on',
+        'foundation_certificate',
+        'wofbi_levels',
+        'wofbi_certificate',
     ],
     [
-        "occupation",
-        "has_technical_experience",
-        "technical_skills",
-        "next_of_kin_name",
-        "next_of_kin_relationship",
-        "next_of_kin_phone",
-        "guarantor_name",
-        "guarantor_phone",
-        "guarantor_address",
+        'occupation',
+        'has_technical_experience',
+        'technical_skills',
+        'next_of_kin_name',
+        'next_of_kin_relationship',
+        'next_of_kin_phone',
+        'guarantor_name',
+        'guarantor_phone',
+        'guarantor_address',
     ],
 ];
 
@@ -134,18 +134,18 @@ function Stepper({ step }: { step: number }) {
                             aria-hidden="true"
                             className={`absolute right-1/2 top-4 z-0 h-1 w-full -translate-y-1/2 rounded-full ${
                                 index <= step
-                                    ? "bg-emerald-500"
-                                    : "bg-neutral-200"
+                                    ? 'bg-emerald-500'
+                                    : 'bg-neutral-200'
                             }`}
                         />
                     )}
                     <span
                         className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition ${
                             index < step
-                                ? "bg-emerald-500 text-white"
+                                ? 'bg-emerald-500 text-white'
                                 : index === step
                                   ? `${item.badge} ring-4 ring-gold-300`
-                                  : "border-2 border-neutral-200 bg-white text-neutral-600"
+                                  : 'border-2 border-neutral-200 bg-white text-neutral-600'
                         }`}
                     >
                         {index < step ? (
@@ -159,7 +159,7 @@ function Stepper({ step }: { step: number }) {
                         )}
                     </span>
                     <span
-                        className={`mt-1.5 text-xs ${index === step ? "font-semibold text-neutral-900" : "text-neutral-600"}`}
+                        className={`mt-1.5 text-xs ${index === step ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}
                     >
                         {item.short}
                     </span>
@@ -197,15 +197,15 @@ function NameFields({
 }: {
     data: { surname: string; first_name: string; middle_name: string };
     set: (
-        field: "surname" | "first_name" | "middle_name",
+        field: 'surname' | 'first_name' | 'middle_name',
         value: string,
     ) => void;
     errors: Partial<Record<string, string>>;
 }) {
     const fields = [
-        ["surname", "Surname", "family-name", true],
-        ["first_name", "First name", "given-name", true],
-        ["middle_name", "Middle name (optional)", "additional-name", false],
+        ['surname', 'Surname', 'family-name', true],
+        ['first_name', 'First name', 'given-name', true],
+        ['middle_name', 'Middle name (optional)', 'additional-name', false],
     ] as const;
 
     return (
@@ -226,7 +226,7 @@ function NameFields({
                     <InputError
                         message={
                             errors[name] ??
-                            (name === "surname" ? errors.full_name : undefined)
+                            (name === 'surname' ? errors.full_name : undefined)
                         }
                         className="mt-2"
                     />
@@ -244,7 +244,7 @@ function Review({ rows }: { rows: [string, string][] }) {
                     <dt className="text-xs uppercase tracking-wide text-neutral-600">
                         {label}
                     </dt>
-                    <dd className="mt-0.5 font-medium">{value || "—"}</dd>
+                    <dd className="mt-0.5 font-medium">{value || '—'}</dd>
                 </div>
             ))}
         </dl>
@@ -252,17 +252,16 @@ function Review({ rows }: { rows: [string, string][] }) {
 }
 
 function yesNo(answer: boolean | null) {
-    return answer === null ? "" : answer ? "Yes" : "No";
+    return answer === null ? '' : answer ? 'Yes' : 'No';
 }
 
 export default function Register({
     church,
     departments,
 }: {
-    church: { name: string; branch: string | null };
+    church: ChurchDetails;
     departments: { id: number; name: string; units: string[] }[];
 }) {
-    const { branding } = usePage<PageProps>().props;
     const [step, setStep] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
 
@@ -279,44 +278,44 @@ export default function Register({
             turnstile_token: string;
         }
     >({
-        surname: "",
-        first_name: "",
-        middle_name: "",
-        full_name: "",
-        gender: "",
-        date_of_birth: "",
-        phone: "+234",
-        email: "",
-        address: "",
+        surname: '',
+        first_name: '',
+        middle_name: '',
+        full_name: '',
+        gender: '',
+        date_of_birth: '',
+        phone: '+234',
+        email: '',
+        address: '',
         department_id:
-            departments.length === 1 ? String(departments[0].id) : "",
-        unit: "",
-        date_joined: "",
+            departments.length === 1 ? String(departments[0].id) : '',
+        unit: '',
+        date_joined: '',
         born_again: null,
-        born_again_on: "",
+        born_again_on: '',
         baptized: null,
-        baptized_on: "",
+        baptized_on: '',
         foundation_class_done: false,
-        foundation_class_on: "",
+        foundation_class_on: '',
         wofbi_done: false,
         wofbi_levels: [],
         foundation_certificate: null,
         wofbi_certificate: null,
-        next_of_kin_name: "",
-        next_of_kin_relationship: "",
-        next_of_kin_phone: "+234",
-        occupation: "",
+        next_of_kin_name: '',
+        next_of_kin_relationship: '',
+        next_of_kin_phone: '+234',
+        occupation: '',
         has_technical_experience: null,
         technical_skills: [],
-        marital_status: "",
-        guarantor_name: "",
-        guarantor_phone: "+234",
-        guarantor_address: "",
+        marital_status: '',
+        guarantor_name: '',
+        guarantor_phone: '+234',
+        guarantor_address: '',
         photo: null,
         declaration: false,
-        password: "",
-        password_confirmation: "",
-        turnstile_token: "",
+        password: '',
+        password_confirmation: '',
+        turnstile_token: '',
     });
     const [turnstileKey, setTurnstileKey] = useState(0);
 
@@ -342,13 +341,13 @@ export default function Register({
     const fullName = [data.surname, data.first_name, data.middle_name]
         .map((part) => part.trim())
         .filter(Boolean)
-        .join(" ");
+        .join(' ');
 
     const next: FormEventHandler = (e) => {
         e.preventDefault();
 
         if (step < 3) {
-            post(route("register.check", { step: step + 1 }), {
+            post(route('register.check', { step: step + 1 }), {
                 preserveState: true,
                 preserveScroll: true,
                 onSuccess: () => {
@@ -360,14 +359,14 @@ export default function Register({
             return;
         }
 
-        post(route("register"), {
+        post(route('register'), {
             forceFormData: true,
             onError: (failed) => {
                 setTurnstileKey((key) => key + 1);
 
                 const earlier = FIELDS_BY_STEP.findIndex((fields) =>
                     Object.keys(failed).some((error) =>
-                        fields.includes(error.split(".")[0]),
+                        fields.includes(error.split('.')[0]),
                     ),
                 );
 
@@ -381,45 +380,21 @@ export default function Register({
     const department = departments.find(
         (item) => String(item.id) === data.department_id,
     );
-    const churchName = [church.name, church.branch].filter(Boolean).join(", ");
+    const churchName = [church.name, church.branch].filter(Boolean).join(', ');
     const current = STEPS[step];
 
     return (
-        <GuestLayout wide>
+        <GuestLayout wide withLogo={false}>
             <Head title="Register" />
 
-            <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-900 via-primary-700 to-primary-500 p-5 text-white shadow-soft sm:p-6">
-                <span
-                    aria-hidden="true"
-                    className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold-500/25"
-                />
-                <span
-                    aria-hidden="true"
-                    className="absolute -bottom-12 right-16 h-28 w-28 rounded-full bg-white/10"
-                />
-                <div className="relative flex items-center gap-4">
-                    <img
-                        src={branding.logo_dark_url}
-                        alt=""
-                        className="h-14 w-14 shrink-0 rounded-full bg-white/10 object-contain p-1 sm:h-16 sm:w-16"
-                    />
-                    <div className="min-w-0">
-                        <p className="text-lg font-extrabold uppercase leading-tight tracking-wide sm:text-xl">
-                            {church.name}
-                            {church.branch && (
-                                <span className="text-gold-300">
-                                    , {church.branch}
-                                </span>
-                            )}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-gold-300">
-                            {departments.length === 1
-                                ? `${departments[0].name} form`
-                                : "Workers registration form"}
-                        </p>
-                    </div>
-                </div>
-            </header>
+            <ChurchBanner
+                church={church}
+                title={
+                    departments.length === 1
+                        ? `${departments[0].name} form`
+                        : 'Workers registration form'
+                }
+            />
 
             <Stepper step={step} />
 
@@ -489,7 +464,7 @@ export default function Register({
                                                     ...data,
                                                     department_id:
                                                         e.target.value,
-                                                    unit: "",
+                                                    unit: '',
                                                 })
                                             }
                                             className="mt-1 block w-full rounded-lg border-neutral-200 focus:border-primary-700 focus:ring-primary-700"
@@ -570,7 +545,7 @@ export default function Register({
                                 name={fullName}
                                 required
                                 error={errors.photo}
-                                onChange={(file) => setData("photo", file)}
+                                onChange={(file) => setData('photo', file)}
                             />
                         </Panel>
                         <Panel
@@ -580,15 +555,15 @@ export default function Register({
                         >
                             <Review
                                 rows={[
-                                    ["Full name", fullName],
-                                    ["Phone", data.phone],
-                                    ["Email", data.email],
-                                    ["Department", department?.name ?? ""],
-                                    ["Unit", data.unit],
-                                    ["Born again", yesNo(data.born_again)],
-                                    ["Baptised", yesNo(data.baptized)],
+                                    ['Full name', fullName],
+                                    ['Phone', data.phone],
+                                    ['Email', data.email],
+                                    ['Department', department?.name ?? ''],
+                                    ['Unit', data.unit],
+                                    ['Born again', yesNo(data.born_again)],
+                                    ['Baptised', yesNo(data.baptized)],
                                     [
-                                        "WOFBI",
+                                        'WOFBI',
                                         data.wofbi_done
                                             ? WOFBI_LEVELS.filter((level) =>
                                                   data.wofbi_levels.includes(
@@ -596,11 +571,11 @@ export default function Register({
                                                   ),
                                               )
                                                   .map((level) => level.short)
-                                                  .join(", ")
-                                            : "No",
+                                                  .join(', ')
+                                            : 'No',
                                     ],
-                                    ["Next of kin", data.next_of_kin_name],
-                                    ["Guarantor", data.guarantor_name],
+                                    ['Next of kin', data.next_of_kin_name],
+                                    ['Guarantor', data.guarantor_name],
                                 ]}
                             />
                             <p className="mt-3 text-sm text-neutral-600">
@@ -620,19 +595,19 @@ export default function Register({
                                     checked={data.declaration}
                                     required
                                     onChange={(e) =>
-                                        setData("declaration", e.target.checked)
+                                        setData('declaration', e.target.checked)
                                     }
                                     className="mt-1 h-5 w-5 shrink-0 rounded border-gold-700 text-primary-700 focus:ring-primary-700"
                                 />
                                 <span>
-                                    I,{" "}
+                                    I,{' '}
                                     <strong className="font-semibold">
-                                        {fullName || "the applicant"}
+                                        {fullName || 'the applicant'}
                                     </strong>
                                     , hereby declare that every information
                                     provided herein is true and I pledge to
-                                    abide by the rules and regulations of the{" "}
-                                    {department?.name ?? "Unit"}.{" "}
+                                    abide by the rules and regulations of the{' '}
+                                    {department?.name ?? 'Unit'}.{' '}
                                     <strong className="font-semibold">
                                         Amen.
                                     </strong>
@@ -659,7 +634,7 @@ export default function Register({
                                         value={data.password}
                                         autoComplete="new-password"
                                         onChange={(e) =>
-                                            setData("password", e.target.value)
+                                            setData('password', e.target.value)
                                         }
                                         required
                                         className="mt-1 block w-full"
@@ -680,7 +655,7 @@ export default function Register({
                                         autoComplete="new-password"
                                         onChange={(e) =>
                                             setData(
-                                                "password_confirmation",
+                                                'password_confirmation',
                                                 e.target.value,
                                             )
                                         }
@@ -690,7 +665,7 @@ export default function Register({
                                 </div>
                                 <TurnstileField
                                     onToken={(token) =>
-                                        setData("turnstile_token", token)
+                                        setData('turnstile_token', token)
                                     }
                                     resetKey={turnstileKey}
                                     error={errors.turnstile_token}
@@ -707,14 +682,14 @@ export default function Register({
                         </SecondaryButton>
                     ) : (
                         <Link
-                            href={route("login")}
+                            href={route('login')}
                             className="rounded-lg text-sm text-neutral-600 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
                         >
                             Already registered?
                         </Link>
                     )}
                     <PrimaryButton disabled={processing}>
-                        {step === 3 ? "Submit registration" : "Continue"}
+                        {step === 3 ? 'Submit registration' : 'Continue'}
                     </PrimaryButton>
                 </div>
             </form>
