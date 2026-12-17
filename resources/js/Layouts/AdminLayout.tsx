@@ -38,6 +38,7 @@ import {
     ScanLine,
     Search,
     Settings,
+    UsersRound,
     Users,
     Vote,
     Wallet,
@@ -141,6 +142,14 @@ const navItems: NavItem[] = [
         icon: Building2,
         group: 'Manage',
         motion: HOP,
+        superAdmin: true,
+    },
+    {
+        label: 'Visitors',
+        route: 'admin.visitors',
+        icon: UsersRound,
+        group: 'Manage',
+        motion: POP,
         superAdmin: true,
     },
     {
