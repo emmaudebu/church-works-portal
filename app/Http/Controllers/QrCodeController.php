@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
@@ -54,6 +55,7 @@ class QrCodeController extends Controller
                 'photo_url' => $user->photoUrl(),
                 'qr_url' => route('qr.show', $user),
             ],
+            'card' => Settings::idCard(),
             'isOwnCard' => $request->user()->is($user),
         ]);
     }

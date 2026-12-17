@@ -10,7 +10,7 @@ import VerseToast from '@/Components/Site/VerseToast';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { HeroSettings, HomeContent, HomeSlide, JoinStep, PageProps, SitePopupData, VerseToastData } from '@/types';
+import { HeroSettings, HomeContent, HomeSlide, IdCardDetails, JoinStep, PageProps, SitePopupData, VerseToastData } from '@/types';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import {
     BookOpenText,
@@ -18,6 +18,7 @@ import {
     Church,
     CreditCard,
     House,
+    IdCard,
     LucideIcon,
     Mail,
     Megaphone,
@@ -90,6 +91,7 @@ const DAYS = [
 
 type SectionId =
     | 'church'
+    | 'idcard'
     | 'colours'
     | 'homepage'
     | 'popup'
@@ -110,6 +112,7 @@ const GROUPS: {
         label: 'General',
         sections: [
             { id: 'church', label: 'Church details', icon: Church },
+            { id: 'idcard', label: 'ID card', icon: IdCard },
             { id: 'colours', label: 'Colours', icon: Palette },
         ],
     },
@@ -380,6 +383,152 @@ function BrandingForm() {
                     />
                     Go back to the original logos
                 </label>
+
+                <PrimaryButton disabled={form.processing}>Save</PrimaryButton>
+            </form>
+        </Panel>
+    );
+}
+
+function IdCardForm({ card }: { card: IdCardDetails }) {
+    const form = useForm<{
+        church_name: string;
+        tagline: string;
+        branch: string;
+        signature: File | null;
+        remove_signature: boolean;
+    }>({
+        church_name: card.church_name,
+        tagline: card.tagline ?? '',
+        branch: card.branch ?? '',
+        signature: null,
+        remove_signature: false,
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+
+        form.post(route('admin.settings.id-card'), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => form.reset('signature', 'remove_signature'),
+        });
+    };
+
+    const texts = [
+        {
+            key: 'church_name',
+            label: 'Church name',
+            hint: 'The big name at the top of the card.',
+            placeholder: 'Living Faith Church',
+        },
+        {
+            key: 'tagline',
+            label: 'Second line (optional)',
+            hint: 'A smaller line under the name.',
+            placeholder: 'A.K.A Winners Chapel',
+        },
+        {
+            key: 'branch',
+            label: 'Branch (optional)',
+            hint: 'Shown in red under the name.',
+            placeholder: 'Morogbo',
+        },
+    ] as const;
+
+    return (
+        <Panel
+            id="idcard"
+            icon={IdCard}
+            title="ID card"
+            description="What every member's printed ID card says about the church. Their name, position and department are filled in for each person."
+        >
+            <form onSubmit={submit} className="space-y-4">
+                {texts.map((field) => (
+                    <div key={field.key}>
+                        <InputLabel
+                            htmlFor={`id_card_${field.key}`}
+                            value={field.label}
+                        />
+                        <TextInput
+                            id={`id_card_${field.key}`}
+                            value={form.data[field.key]}
+                            onChange={(e) =>
+                                form.setData(field.key, e.target.value)
+                            }
+                            placeholder={field.placeholder}
+                            required={field.key === 'church_name'}
+                            maxLength={100}
+                            className="mt-1 block w-full"
+                        />
+                        <p className="mt-1 text-xs text-neutral-600">
+                            {field.hint}
+                        </p>
+                        <InputError
+                            message={form.errors[field.key]}
+                            className="mt-2"
+                        />
+                    </div>
+                ))}
+
+                <div>
+                    <label
+                        htmlFor="id_card_signature"
+                        className="block text-sm font-medium"
+                    >
+                        Signature on the back
+                    </label>
+                    <div className="mt-2 flex h-24 items-center justify-center rounded-lg border border-neutral-200 bg-white p-2">
+                        {card.signature_url && !form.data.remove_signature ? (
+                            <img
+                                src={card.signature_url}
+                                alt="Current signature"
+                                className="max-h-full"
+                            />
+                        ) : (
+                            <p className="text-sm text-neutral-600">
+                                No signature yet
+                            </p>
+                        )}
+                    </div>
+                    <input
+                        id="id_card_signature"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) =>
+                            form.setData(
+                                'signature',
+                                e.target.files?.[0] ?? null,
+                            )
+                        }
+                        className="mt-2 block w-full text-sm"
+                    />
+                    <p className="mt-1 text-xs text-neutral-600">
+                        A PNG with a see-through background looks best. Sign
+                        in dark ink on white paper and photograph it if you
+                        don't have one.
+                    </p>
+                    <InputError
+                        message={form.errors.signature}
+                        className="mt-2"
+                    />
+                    {card.signature_url && (
+                        <label className="mt-2 flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={form.data.remove_signature}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'remove_signature',
+                                        e.target.checked,
+                                    )
+                                }
+                                className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700"
+                            />
+                            Remove the signature
+                        </label>
+                    )}
+                </div>
 
                 <PrimaryButton disabled={form.processing}>Save</PrimaryButton>
             </form>
@@ -2810,6 +2959,7 @@ export default function Settings({
     popup,
     verseToast,
     home,
+    idCard,
     paystack,
     mail,
     offices,
@@ -2825,6 +2975,7 @@ export default function Settings({
     popup: SitePopupData;
     verseToast: VerseToastData;
     home: HomeContent;
+    idCard: IdCardDetails;
     paystack: PaystackSettings;
     mail: MailSettings;
     offices: OfficeRow[];
@@ -2876,6 +3027,7 @@ export default function Settings({
                     {(
                         [
                             ['church', <BrandingForm />],
+                            ['idcard', <IdCardForm card={idCard} />],
                             [
                                 'colours',
                                 <ColorsForm

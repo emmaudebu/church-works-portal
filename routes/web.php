@@ -166,6 +166,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
             Route::post('/settings/branding', [SettingsController::class, 'updateBranding'])->name('settings.branding');
+            Route::post('/settings/id-card', [SettingsController::class, 'updateIdCard'])->name('settings.id-card');
             Route::put('/settings/colors', [SettingsController::class, 'updateColors'])->name('settings.colors');
             Route::put('/settings/services', [SettingsController::class, 'updateServices'])->name('settings.services');
             Route::post('/settings/home', [SettingsController::class, 'updateHome'])->name('settings.home');

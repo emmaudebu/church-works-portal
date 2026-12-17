@@ -46,6 +46,7 @@ class SettingsController extends Controller
             'defaultColors' => Settings::DEFAULT_COLORS,
             'services' => Settings::services(),
             'whatsapp' => Settings::whatsapp(),
+            'idCard' => Settings::idCard(),
             'popup' => Settings::presentPopup(Settings::popup()),
             'home' => Settings::presentHome(),
             'verseToast' => Settings::verseToast(),
@@ -102,6 +103,31 @@ class SettingsController extends Controller
         }
 
         return back()->with('success', 'Church details saved.');
+    }
+
+    /**
+     * Save what the printed ID cards show: the church name, branch and the
+     * signature on the back.
+     */
+    public function updateIdCard(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'church_name' => ['required', 'string', 'max:100'],
+            'tagline' => ['nullable', 'string', 'max:100'],
+            'branch' => ['nullable', 'string', 'max:100'],
+            'signature' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'remove_signature' => ['boolean'],
+        ]);
+
+        Settings::set('id_card', collect($validated)->only(['church_name', 'tagline', 'branch'])->all());
+
+        if ($request->hasFile('signature')) {
+            $this->replaceLogo('id_card_signature', $this->storeLogo($request->file('signature')));
+        } elseif ($request->boolean('remove_signature')) {
+            $this->replaceLogo('id_card_signature', null);
+        }
+
+        return back()->with('success', 'ID card saved.');
     }
 
     /**

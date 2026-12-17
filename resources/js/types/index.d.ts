@@ -139,6 +139,14 @@ export interface SitePopupData {
     version: number;
 }
 
+/** What the printed ID cards say about the church. */
+export interface IdCardDetails {
+    church_name: string;
+    tagline: string | null;
+    branch: string | null;
+    signature_url: string | null;
+}
+
 export interface Branding {
     church_name: string;
     logo_light_url: string;
