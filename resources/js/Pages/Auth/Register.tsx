@@ -251,6 +251,62 @@ function Review({ rows }: { rows: [string, string][] }) {
     );
 }
 
+/**
+ * What has been typed so far is kept in this tab, so a reload (a site update,
+ * a refresh, or the phone closing the tab in the background) does not wipe
+ * the form. Files, passwords and the declaration are never kept.
+ */
+const DRAFT_KEY = 'register-draft';
+const NOT_KEPT = [
+    'foundation_certificate',
+    'wofbi_certificate',
+    'photo',
+    'declaration',
+    'password',
+    'password_confirmation',
+    'turnstile_token',
+];
+
+type Draft = { step: number; data: Record<string, unknown> };
+
+function readDraft(): Draft | null {
+    try {
+        const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
+
+        return draft && typeof draft.step === 'number' && draft.data
+            ? draft
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+function saveDraft(step: number, data: Record<string, unknown>) {
+    try {
+        sessionStorage.setItem(
+            DRAFT_KEY,
+            JSON.stringify({
+                step,
+                data: Object.fromEntries(
+                    Object.entries(data).filter(
+                        ([field]) => !NOT_KEPT.includes(field),
+                    ),
+                ),
+            }),
+        );
+    } catch {
+        // Private browsing can refuse storage; the form still works without it.
+    }
+}
+
+function forgetDraft() {
+    try {
+        sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+        // Nothing was kept.
+    }
+}
+
 function yesNo(answer: boolean | null) {
     return answer === null ? '' : answer ? 'Yes' : 'No';
 }
@@ -262,7 +318,13 @@ export default function Register({
     church: ChurchDetails;
     departments: { id: number; name: string; units: string[] }[];
 }) {
-    const [step, setStep] = useState(0);
+    const [draft] = useState(readDraft);
+    const restored =
+        !!draft &&
+        (draft.step > 0 || !!draft.data.surname || !!draft.data.first_name);
+    const [step, setStep] = useState(() =>
+        Math.min(draft?.step ?? 0, STEPS.length - 1),
+    );
     const heading = useRef<HTMLHeadingElement>(null);
 
     const { data, setData, post, processing, errors, clearErrors } = useForm<
@@ -316,8 +378,11 @@ export default function Register({
         password: '',
         password_confirmation: '',
         turnstile_token: '',
+        ...draft?.data,
     });
     const [turnstileKey, setTurnstileKey] = useState(0);
+
+    useEffect(() => saveDraft(step, data), [step, data]);
 
     const first = useRef(true);
 
@@ -361,6 +426,7 @@ export default function Register({
 
         post(route('register'), {
             forceFormData: true,
+            onSuccess: forgetDraft,
             onError: (failed) => {
                 setTurnstileKey((key) => key + 1);
 
@@ -413,6 +479,25 @@ export default function Register({
                 {current.title}
             </h1>
             <div className="gold-rule mb-6" />
+
+            {restored && (
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">
+                    <p>
+                        We kept what you typed earlier. Any photo or certificate
+                        needs choosing again.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            forgetDraft();
+                            window.location.reload();
+                        }}
+                        className="rounded-lg font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                    >
+                        Start again
+                    </button>
+                </div>
+            )}
 
             <form onSubmit={next} className="space-y-5">
                 {step === 0 && (
