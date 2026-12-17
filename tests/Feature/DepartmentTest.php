@@ -579,14 +579,14 @@ test('registration only accepts a unit from the chosen department', function () 
         ->assertSessionHasErrors('unit');
 
     $this->post('/register/check?step=2', ['department_id' => $this->technical->id, 'unit' => 'Sound'])
-        ->assertSessionHasNoErrors();
+        ->assertSessionDoesntHaveErrors('unit');
 });
 
 test('a department with no units accepts any unit', function () {
     $department = Department::create(['name' => 'New', 'slug' => 'new', 'status' => 'active']);
 
     $this->post('/register/check?step=2', ['department_id' => $department->id, 'unit' => 'Anything'])
-        ->assertSessionHasNoErrors();
+        ->assertSessionDoesntHaveErrors('unit');
 });
 
 test('the gallery shows on the public page and pictures can be captioned and removed', function () {

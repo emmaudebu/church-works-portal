@@ -226,6 +226,23 @@ test('an admin can edit bio data and the member id', function () {
     Storage::disk('local')->assertExists($member->photo);
 });
 
+test('an admin can record the guarantor, and the member editing their profile keeps it', function () {
+    $this->actingAs($this->deptAdmin)
+        ->patch(route('admin.members.update', $this->member), bioPayload($this->member, [
+            'guarantor_name' => 'Grace Guarantor',
+            'guarantor_phone' => '0803 333 4444',
+            'guarantor_address' => '5 Hope Street',
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($this->member)
+        ->patch('/profile', bioPayload($this->member, ['guarantor_name' => 'Someone Else']))
+        ->assertSessionHasNoErrors();
+
+    expect($this->member->fresh()->profile->only(['guarantor_name', 'guarantor_phone']))
+        ->toBe(['guarantor_name' => 'Grace Guarantor', 'guarantor_phone' => '+2348033334444']);
+});
+
 test('a department admin can not move a member to another department', function () {
     $this->actingAs($this->deptAdmin)
         ->patch(route('admin.members.update', $this->member), bioPayload($this->member, [

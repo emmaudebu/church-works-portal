@@ -8,8 +8,10 @@ use App\Models\Department;
 use App\Models\MemberProfile;
 use App\Models\User;
 use App\Notifications\RegistrationReceived;
+use App\Rules\Turnstile;
 use App\Support\Certificates;
 use App\Support\MemberPhoto;
+use App\Support\Settings;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
@@ -25,7 +27,10 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
+        $card = Settings::idCard();
+
         return Inertia::render('Auth/Register', [
+            'church' => ['name' => $card['church_name'], 'branch' => $card['branch']],
             'departments' => Department::where('status', 'active')
                 ->with('units:id,department_id,name')
                 ->orderBy('name')
@@ -50,7 +55,9 @@ class RegisteredUserController extends Controller
      */
     public function store(RegisterMemberRequest $request): RedirectResponse
     {
-        $data = Certificates::apply($request, $request->validated());
+        $data = Certificates::apply($request, Arr::except($request->validated(), [
+            'surname', 'first_name', 'middle_name', 'declaration', Turnstile::FIELD,
+        ]));
 
         $photo = MemberPhoto::store($request->file('photo'));
 
@@ -62,7 +69,7 @@ class RegisteredUserController extends Controller
                 'status' => 'pending',
             ]);
 
-            $user->profile()->create(Arr::only($data, MemberProfile::BIO_FIELDS));
+            $user->profile()->create([...Arr::only($data, MemberProfile::BIO_FIELDS), 'declared_at' => now()]);
             $user->assignRole('member');
             $user->update(['member_id' => User::nextMemberId($user)]);
 

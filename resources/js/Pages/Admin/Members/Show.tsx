@@ -1,25 +1,26 @@
-import PhotoPreview from '@/Components/Members/PhotoPreview';
-import EmptyState from '@/Components/EmptyState';
-import InputLabel from '@/Components/InputLabel';
+import { WOFBI_LEVELS } from "@/Components/Members/Fields";
+import PhotoPreview from "@/Components/Members/PhotoPreview";
+import EmptyState from "@/Components/EmptyState";
+import InputLabel from "@/Components/InputLabel";
 import {
     approveMembers,
     useMemberActions,
-} from '@/Components/Members/MemberActions';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SecondaryButton from '@/Components/SecondaryButton';
-import DangerButton from '@/Components/DangerButton';
-import StatusBadge from '@/Components/StatusBadge';
-import AdminLayout from '@/Layouts/AdminLayout';
-import { naira } from '@/lib/money';
-import { useWhatsapp } from '@/lib/whatsapp';
-import { MemberRecord } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { History, MessageCircle } from 'lucide-react';
-import { FormEventHandler, PropsWithChildren } from 'react';
+} from "@/Components/Members/MemberActions";
+import PrimaryButton from "@/Components/PrimaryButton";
+import SecondaryButton from "@/Components/SecondaryButton";
+import DangerButton from "@/Components/DangerButton";
+import StatusBadge from "@/Components/StatusBadge";
+import AdminLayout from "@/Layouts/AdminLayout";
+import { naira } from "@/lib/money";
+import { useWhatsapp } from "@/lib/whatsapp";
+import { MemberRecord } from "@/types";
+import { Head, Link, useForm } from "@inertiajs/react";
+import { History, MessageCircle } from "lucide-react";
+import { FormEventHandler, PropsWithChildren } from "react";
 
 type Log = {
     id: number;
-    action: 'suspended' | 'reactivated';
+    action: "suspended" | "reactivated";
     reason: string | null;
     by: string | null;
     created_at: string;
@@ -27,6 +28,14 @@ type Log = {
 
 function titleCase(value?: string | null) {
     return value ? value[0].toUpperCase() + value.slice(1) : value;
+}
+
+function answered(answer?: boolean | null, date?: string | null) {
+    if (answer === null || answer === undefined) {
+        return null;
+    }
+
+    return answer ? (date ? `Yes, ${date}` : "Yes") : "No";
 }
 
 function Section({ title, children }: PropsWithChildren<{ title: string }>) {
@@ -44,7 +53,7 @@ function Details({ rows }: { rows: [string, string | null | undefined][] }) {
             {rows.map(([label, value]) => (
                 <div key={label}>
                     <dt className="text-neutral-600">{label}</dt>
-                    <dd className="font-medium">{value || '—'}</dd>
+                    <dd className="font-medium">{value || "—"}</dd>
                 </div>
             ))}
         </dl>
@@ -83,12 +92,12 @@ export default function Show({
     const whatsapp = useWhatsapp();
     const profile = member.profile;
 
-    const notes = useForm({ admin_notes: profile?.admin_notes ?? '' });
+    const notes = useForm({ admin_notes: profile?.admin_notes ?? "" });
 
     const saveNotes: FormEventHandler = (e) => {
         e.preventDefault();
 
-        notes.patch(route('admin.members.notes', member.id), {
+        notes.patch(route("admin.members.notes", member.id), {
             preserveScroll: true,
         });
     };
@@ -107,8 +116,8 @@ export default function Show({
                     <div className="min-w-0 flex-1 basis-48">
                         <h1 className="text-2xl">{member.full_name}</h1>
                         <p className="text-sm text-neutral-600">
-                            {member.member_id ?? 'No member ID'} ·{' '}
-                            {member.department ?? 'No department'}
+                            {member.member_id ?? "No member ID"} ·{" "}
+                            {member.department ?? "No department"}
                         </p>
                         <div className="mt-2">
                             <StatusBadge status={member.status} />
@@ -133,9 +142,9 @@ export default function Show({
                                 WhatsApp
                             </a>
                         )}
-                        {member.status === 'active' && (
+                        {member.status === "active" && (
                             <a
-                                href={route('id-card', member.id)}
+                                href={route("id-card", member.id)}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex items-center rounded-lg border border-primary-700 px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
@@ -147,14 +156,14 @@ export default function Show({
                             <>
                                 <Link
                                     href={route(
-                                        'admin.members.edit',
+                                        "admin.members.edit",
                                         member.id,
                                     )}
                                     className="inline-flex items-center rounded-lg border border-primary-700 px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
                                 >
                                     Edit
                                 </Link>
-                                {member.status === 'pending' && (
+                                {member.status === "pending" && (
                                     <PrimaryButton
                                         type="button"
                                         onClick={() =>
@@ -164,7 +173,7 @@ export default function Show({
                                         Approve
                                     </PrimaryButton>
                                 )}
-                                {member.status === 'suspended' ? (
+                                {member.status === "suspended" ? (
                                     <PrimaryButton
                                         type="button"
                                         onClick={() =>
@@ -193,7 +202,7 @@ export default function Show({
                     </div>
                 </section>
 
-                {member.status === 'suspended' && member.suspension_reason && (
+                {member.status === "suspended" && member.suspension_reason && (
                     <p className="rounded-lg bg-primary-50 p-4 text-sm text-danger">
                         Suspended: {member.suspension_reason}
                     </p>
@@ -202,13 +211,16 @@ export default function Show({
                 <Section title="Personal details">
                     <Details
                         rows={[
-                            ['Gender', titleCase(member.gender)],
-                            ['Date of birth', member.date_of_birth],
-                            ['Phone', member.phone],
-                            ['Email', member.email],
-                            ['Home address', member.address],
-                            ['Marital status', titleCase(profile?.marital_status)],
-                            ['Occupation', profile?.occupation],
+                            ["Gender", titleCase(member.gender)],
+                            ["Date of birth", member.date_of_birth],
+                            ["Phone", member.phone],
+                            ["Email", member.email],
+                            ["Home address", member.address],
+                            [
+                                "Marital status",
+                                titleCase(profile?.marital_status),
+                            ],
+                            ["Occupation", profile?.occupation],
                         ]}
                     />
                 </Section>
@@ -216,16 +228,48 @@ export default function Show({
                 <Section title="Church details">
                     <Details
                         rows={[
-                            ['Unit', member.unit],
-                            ['Date joined', member.date_joined],
+                            ["Unit", member.unit],
+                            ["Date joined", member.date_joined],
                             [
-                                'Foundation class',
-                                member.foundation_class_done ? 'Yes' : 'No',
+                                "Born again",
+                                answered(
+                                    profile?.born_again,
+                                    profile?.born_again_on,
+                                ),
                             ],
-                            ['WOFBI', member.wofbi_done ? 'Yes' : 'No'],
                             [
-                                'Technical skills',
-                                profile?.technical_skills?.join(', '),
+                                "Baptised",
+                                answered(
+                                    profile?.baptized,
+                                    profile?.baptized_on,
+                                ),
+                            ],
+                            [
+                                "Believer's Foundation class",
+                                answered(
+                                    member.foundation_class_done,
+                                    profile?.foundation_class_on,
+                                ),
+                            ],
+                            [
+                                "WOFBI",
+                                member.wofbi_done
+                                    ? WOFBI_LEVELS.filter((level) =>
+                                          profile?.wofbi_levels?.includes(
+                                              level.value,
+                                          ),
+                                      )
+                                          .map((level) => level.short)
+                                          .join(", ") || "Yes"
+                                    : "No",
+                            ],
+                            [
+                                "Technical experience",
+                                answered(profile?.has_technical_experience),
+                            ],
+                            [
+                                "Technical skills",
+                                profile?.technical_skills?.join(", "),
                             ],
                         ]}
                     />
@@ -233,12 +277,12 @@ export default function Show({
                         {(
                             [
                                 [
-                                    'Foundation certificate',
+                                    "Foundation certificate",
                                     member.foundation_class_done,
                                     member.certificate_urls.foundation,
                                 ],
                                 [
-                                    'WOFBI certificate',
+                                    "WOFBI certificate",
                                     member.wofbi_done,
                                     member.certificate_urls.wofbi,
                                 ],
@@ -257,9 +301,9 @@ export default function Show({
                                             View certificate
                                         </a>
                                     ) : completed ? (
-                                        'Not uploaded'
+                                        "Not uploaded"
                                     ) : (
-                                        '—'
+                                        "—"
                                     )}
                                 </dd>
                             </div>
@@ -270,12 +314,25 @@ export default function Show({
                 <Section title="Emergency contact">
                     <Details
                         rows={[
-                            ['Next of kin', profile?.next_of_kin_name],
+                            ["Next of kin", profile?.next_of_kin_name],
+                            ["Relationship", profile?.next_of_kin_relationship],
+                            ["Phone", profile?.next_of_kin_phone],
+                        ]}
+                    />
+                </Section>
+
+                <Section title="Guarantor">
+                    <Details
+                        rows={[
+                            ["Name", profile?.guarantor_name],
+                            ["Phone", profile?.guarantor_phone],
+                            ["Home address", profile?.guarantor_address],
                             [
-                                'Relationship',
-                                profile?.next_of_kin_relationship,
+                                "Declaration",
+                                profile?.declared_at
+                                    ? `Agreed on ${new Date(profile.declared_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+                                    : null,
                             ],
-                            ['Phone', profile?.next_of_kin_phone],
                         ]}
                     />
                 </Section>
@@ -283,7 +340,7 @@ export default function Show({
                 <Section title="Attendance">
                     <p className="text-sm text-neutral-600">
                         {attendance.rate === null
-                            ? 'No services held yet.'
+                            ? "No services held yet."
                             : `${attendance.rate}% (${attendance.attended} of ${attendance.total} service days)`}
                     </p>
                     {attendance.recent.length > 0 && (
@@ -297,7 +354,7 @@ export default function Show({
                                         {row.service}
                                         {row.marked_by && (
                                             <span className="block text-xs text-neutral-600">
-                                                Marked present by{' '}
+                                                Marked present by{" "}
                                                 {row.marked_by}
                                             </span>
                                         )}
@@ -351,7 +408,7 @@ export default function Show({
                                     {log.reason && <p>{log.reason}</p>}
                                     <p className="text-neutral-600">
                                         {log.created_at}
-                                        {log.by ? ` by ${log.by}` : ''}
+                                        {log.by ? ` by ${log.by}` : ""}
                                     </p>
                                 </li>
                             ))}
@@ -371,7 +428,7 @@ export default function Show({
                                 rows={4}
                                 value={notes.data.admin_notes}
                                 onChange={(e) =>
-                                    notes.setData('admin_notes', e.target.value)
+                                    notes.setData("admin_notes", e.target.value)
                                 }
                                 className="mt-1 block w-full rounded-lg border-neutral-200 focus:border-primary-700 focus:ring-primary-700"
                             />
