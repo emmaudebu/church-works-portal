@@ -51,7 +51,7 @@ class HandleInertiaRequests extends Middleware
                     'is_admin' => $request->user()->isAdmin(),
                     'office' => $request->user()->office(),
                     'permissions' => $request->user()->hasRole('super_admin')
-                        ? Offices::permissions()
+                        ? Offices::allPermissions()
                         : $request->user()->getAllPermissions()->pluck('name'),
                     'unit' => $request->user()->unit,
                     'department_id' => $request->user()->department_id,
@@ -122,7 +122,7 @@ class HandleInertiaRequests extends Middleware
         return [
             'current_id' => $currentId,
             'current_name' => Department::find($currentId ?? $single?->id)?->name,
-            'options' => $user->hasRole('super_admin') && ! ($single && in_array($currentId, [null, $single->id]))
+            'options' => $user->worksAcrossDepartments() && ! ($single && in_array($currentId, [null, $single->id]))
                 ? Department::orderBy('name')->get(['id', 'name'])
                 : null,
         ];

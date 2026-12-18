@@ -10,6 +10,12 @@ class Offices
 {
     public const HEAD = 'dept_admin';
 
+    /**
+     * A church-wide admin: works across every department like a super admin,
+     * but can only do what the super admin has ticked for them.
+     */
+    public const ADMIN = 'admin';
+
     public const LABELS = [
         self::HEAD => 'Head of Department',
         'vice_head' => 'Vice Head of Department',
@@ -34,6 +40,24 @@ class Offices
         'upload_gallery' => 'Upload gallery pictures',
     ];
 
+    /**
+     * Church-wide permissions, which only the Admin role can be given.
+     */
+    public const ADMIN_PERMISSIONS = [
+        'manage_departments' => 'Manage departments and give out offices',
+        'view_visitors' => 'See the visitors page',
+        'manage_best_member' => 'Choose the best members',
+    ];
+
+    /**
+     * What a new Admin can do until the super admin changes it. Money and
+     * department changes stay off.
+     */
+    public const ADMIN_DEFAULTS = [
+        'manage_members', 'take_attendance', 'manage_services', 'view_reports', 'manage_posts',
+        'manage_elections', 'view_payments', 'manage_department', 'upload_gallery', 'view_visitors',
+    ];
+
     public const DEFAULTS = [
         'secretary' => ['manage_members', 'take_attendance', 'manage_services', 'view_reports', 'manage_posts'],
         'treasurer' => ['view_payments', 'manage_payments', 'record_payments', 'view_reports'],
@@ -55,5 +79,15 @@ class Offices
     public static function permissions(): array
     {
         return array_keys(self::PERMISSIONS);
+    }
+
+    /**
+     * Every permission there is, department and church-wide.
+     *
+     * @return array<int, string>
+     */
+    public static function allPermissions(): array
+    {
+        return [...self::permissions(), ...array_keys(self::ADMIN_PERMISSIONS)];
     }
 }

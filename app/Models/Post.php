@@ -89,7 +89,7 @@ class Post extends Model
         }
 
         if ($user && $this->department_id !== null && $this->department_id !== $user->department_id
-            && ! $user->hasRole('super_admin')) {
+            && ! $user->worksAcrossDepartments()) {
             return $this->type !== 'announcement';
         }
 

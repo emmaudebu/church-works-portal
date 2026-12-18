@@ -20,7 +20,7 @@ trait ManagedByDepartment
 
         if ($departmentId) {
             $query->where('department_id', $departmentId);
-        } elseif (! $admin->hasRole('super_admin')) {
+        } elseif (! $admin->worksAcrossDepartments()) {
             $query->whereRaw('1 = 0');
         }
     }

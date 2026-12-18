@@ -48,6 +48,7 @@ type OfficeRow = {
     role: string;
     label: string;
     locked: boolean;
+    church_wide: boolean;
     permissions: string[];
 };
 type MailSettings = {
@@ -134,7 +135,7 @@ const GROUPS: {
         label: 'Access',
         sections: [
             { id: 'permissions', label: 'Permissions', icon: ShieldCheck },
-            { id: 'admins', label: 'Super admins', icon: UserCog },
+            { id: 'admins', label: 'Admins', icon: UserCog },
         ],
     },
     {
@@ -2677,9 +2678,11 @@ function MailForm({ mail }: { mail: MailSettings }) {
 function PermissionsForm({
     offices,
     labels,
+    churchWide,
 }: {
     offices: OfficeRow[];
     labels: Record<string, string>;
+    churchWide: string[];
 }) {
     const form = useForm({
         offices: Object.fromEntries(
@@ -2711,7 +2714,7 @@ function PermissionsForm({
             id="permissions"
             icon={ShieldCheck}
             title="Office permissions"
-            description="Tick what each department office may do. The Head of Department always has everything. Super admins can do everything."
+            description="Tick what Admins and each department office may do. Admins work across every department. The Head of Department always has everything in their department. Super admins can do everything."
         >
             <form onSubmit={submit}>
                 <div className="overflow-x-auto">
@@ -2744,31 +2747,44 @@ function PermissionsForm({
                                     >
                                         {label}
                                     </th>
-                                    {offices.map((office) => (
-                                        <td
-                                            key={office.role}
-                                            className="p-2 text-center"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                aria-label={`${office.label}: ${label}`}
-                                                disabled={office.locked}
-                                                checked={
-                                                    office.locked ||
-                                                    form.data.offices[
-                                                        office.role
-                                                    ].includes(permission)
-                                                }
-                                                onChange={() =>
-                                                    toggle(
-                                                        office.role,
-                                                        permission,
-                                                    )
-                                                }
-                                                className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700 disabled:opacity-50"
-                                            />
-                                        </td>
-                                    ))}
+                                    {offices.map((office) =>
+                                        churchWide.includes(permission) &&
+                                        !office.church_wide ? (
+                                            <td
+                                                key={office.role}
+                                                className="p-2 text-center text-neutral-600"
+                                            >
+                                                <span aria-hidden="true">—</span>
+                                                <span className="sr-only">
+                                                    Only for Admins
+                                                </span>
+                                            </td>
+                                        ) : (
+                                            <td
+                                                key={office.role}
+                                                className="p-2 text-center"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    aria-label={`${office.label}: ${label}`}
+                                                    disabled={office.locked}
+                                                    checked={
+                                                        office.locked ||
+                                                        form.data.offices[
+                                                            office.role
+                                                        ].includes(permission)
+                                                    }
+                                                    onChange={() =>
+                                                        toggle(
+                                                            office.role,
+                                                            permission,
+                                                        )
+                                                    }
+                                                    className="rounded border-neutral-200 text-primary-700 focus:ring-primary-700 disabled:opacity-50"
+                                                />
+                                            </td>
+                                        ),
+                                    )}
                                 </tr>
                             ))}
                         </tbody>
@@ -2783,20 +2799,32 @@ function PermissionsForm({
 }
 
 function RolesPanel({
-    superAdmins,
+    id,
+    title,
+    description,
+    people,
     candidates,
     currentUserId,
+    storeRoute,
+    destroyRoute,
+    addLabel,
 }: {
-    superAdmins: (Person & { email: string | null })[];
+    id: string;
+    title: string;
+    description: string;
+    people: (Person & { email: string | null })[];
     candidates: Person[];
     currentUserId: number;
+    storeRoute: string;
+    destroyRoute: string;
+    addLabel: string;
 }) {
     const form = useForm({ user_id: '', password: '' });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        form.post(route('admin.settings.super-admins.store'), {
+        form.post(route(storeRoute), {
             preserveScroll: true,
             onSuccess: () => form.reset(),
             onError: () => form.reset('password'),
@@ -2804,48 +2832,44 @@ function RolesPanel({
     };
 
     return (
-        <Panel
-            id="admins"
-            icon={UserCog}
-            title="Super admins"
-            description="Department admins are assigned on the Departments page."
-        >
-            <ul className="divide-y divide-neutral-200 text-sm">
-                {superAdmins.map((admin) => (
-                    <li
-                        key={admin.id}
-                        className="flex items-center justify-between gap-3 py-2"
-                    >
-                        <span className="min-w-0 truncate">
-                            {admin.full_name}
-                        </span>
-                        {admin.id === currentUserId ? (
-                            <span className="text-neutral-600">You</span>
-                        ) : (
-                            <DangerButton
-                                type="button"
-                                onClick={() =>
-                                    router.delete(
-                                        route(
-                                            'admin.settings.super-admins.destroy',
-                                            admin.id,
-                                        ),
-                                        { preserveScroll: true },
-                                    )
-                                }
-                            >
-                                Remove
-                            </DangerButton>
-                        )}
-                    </li>
-                ))}
-            </ul>
+        <Panel id={id} icon={UserCog} title={title} description={description}>
+            {people.length === 0 ? (
+                <p className="text-sm text-neutral-600">None yet.</p>
+            ) : (
+                <ul className="divide-y divide-neutral-200 text-sm">
+                    {people.map((person) => (
+                        <li
+                            key={person.id}
+                            className="flex items-center justify-between gap-3 py-2"
+                        >
+                            <span className="min-w-0 truncate">
+                                {person.full_name}
+                            </span>
+                            {person.id === currentUserId ? (
+                                <span className="text-neutral-600">You</span>
+                            ) : (
+                                <DangerButton
+                                    type="button"
+                                    onClick={() =>
+                                        router.delete(
+                                            route(destroyRoute, person.id),
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    Remove
+                                </DangerButton>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
 
             <form onSubmit={submit} className="mt-4 space-y-3">
                 <div>
-                    <InputLabel htmlFor="user_id" value="Add a super admin" />
+                    <InputLabel htmlFor={`${id}-user`} value={addLabel} />
                     <select
-                        id="user_id"
+                        id={`${id}-user`}
                         value={form.data.user_id}
                         required
                         onChange={(e) =>
@@ -2864,11 +2888,11 @@ function RolesPanel({
                 </div>
                 <div>
                     <InputLabel
-                        htmlFor="confirm_password"
+                        htmlFor={`${id}-password`}
                         value="Your password, to confirm"
                     />
                     <PasswordInput
-                        id="confirm_password"
+                        id={`${id}-password`}
                         autoComplete="current-password"
                         value={form.data.password}
                         onChange={(e) =>
@@ -2883,7 +2907,7 @@ function RolesPanel({
                     />
                 </div>
                 <PrimaryButton disabled={form.processing}>
-                    Add super admin
+                    {addLabel}
                 </PrimaryButton>
             </form>
         </Panel>
@@ -2964,8 +2988,11 @@ export default function Settings({
     mail,
     offices,
     permissionLabels,
+    churchWidePermissions,
     superAdmins,
+    admins,
     candidates,
+    adminCandidates,
     currentUserId,
 }: {
     colors: Record<keyof typeof COLOR_LABELS, string>;
@@ -2980,8 +3007,11 @@ export default function Settings({
     mail: MailSettings;
     offices: OfficeRow[];
     permissionLabels: Record<string, string>;
+    churchWidePermissions: string[];
     superAdmins: (Person & { email: string | null })[];
+    admins: (Person & { email: string | null })[];
     candidates: Person[];
+    adminCandidates: Person[];
     currentUserId: number;
 }) {
     const [tab, setTab] = useState<SectionId>(tabFromHash);
@@ -3044,15 +3074,35 @@ export default function Settings({
                                 <PermissionsForm
                                     offices={offices}
                                     labels={permissionLabels}
+                                    churchWide={churchWidePermissions}
                                 />,
                             ],
                             [
                                 'admins',
-                                <RolesPanel
-                                    superAdmins={superAdmins}
-                                    candidates={candidates}
-                                    currentUserId={currentUserId}
-                                />,
+                                <div className="space-y-6">
+                                    <RolesPanel
+                                        id="church-admins"
+                                        title="Admins"
+                                        description="Admins work across every department, like a super admin, but can only do what is ticked for Admins under Permissions. They can never change these settings. Any department office they held ends."
+                                        people={admins}
+                                        candidates={adminCandidates}
+                                        currentUserId={currentUserId}
+                                        storeRoute="admin.settings.admins.store"
+                                        destroyRoute="admin.settings.admins.destroy"
+                                        addLabel="Add an Admin"
+                                    />
+                                    <RolesPanel
+                                        id="admins"
+                                        title="Super admins"
+                                        description="Super admins can do everything, including these settings. Department admins are assigned on the Departments page."
+                                        people={superAdmins}
+                                        candidates={candidates}
+                                        currentUserId={currentUserId}
+                                        storeRoute="admin.settings.super-admins.store"
+                                        destroyRoute="admin.settings.super-admins.destroy"
+                                        addLabel="Add a super admin"
+                                    />
+                                </div>,
                             ],
                             ['whatsapp', <WhatsappForm whatsapp={whatsapp} />],
                             ['email', <MailForm mail={mail} />],

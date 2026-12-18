@@ -62,18 +62,30 @@ class SettingsController extends Controller
                 'configured' => MailSettings::isConfigured(),
                 'email_labels' => MailSettings::EMAILS,
             ],
-            'offices' => collect(Offices::LABELS)->map(fn (string $label, string $role) => [
+            'offices' => collect([Offices::ADMIN => 'Admin', ...Offices::LABELS])->map(fn (string $label, string $role) => [
                 'role' => $role,
                 'label' => $label,
                 'locked' => $role === Offices::HEAD,
+                'church_wide' => $role === Offices::ADMIN,
                 'permissions' => Role::findByName($role, 'web')->permissions->pluck('name'),
             ])->values(),
-            'permissionLabels' => Offices::PERMISSIONS,
+            'permissionLabels' => [...Offices::PERMISSIONS, ...Offices::ADMIN_PERMISSIONS],
+            'churchWidePermissions' => array_keys(Offices::ADMIN_PERMISSIONS),
             'superAdmins' => User::role('super_admin')->orderBy('full_name')->get(['id', 'full_name', 'email']),
+            'admins' => User::role(Offices::ADMIN)->orderBy('full_name')->get(['id', 'full_name', 'email']),
             'candidates' => User::where('status', 'active')
                 ->withoutRole('super_admin')
                 ->orderBy('full_name')
                 ->get(['id', 'full_name']),
+            'adminCandidates' => User::where('status', 'active')
+                ->withoutRole(['super_admin', Offices::ADMIN])
+                ->with('roles:id,name')
+                ->orderBy('full_name')
+                ->get()
+                ->map(fn (User $user) => [
+                    'id' => $user->id,
+                    'full_name' => $user->office() ? "{$user->full_name} ({$user->office()})" : $user->full_name,
+                ]),
             'currentUserId' => $request->user()->id,
         ]);
     }
@@ -520,12 +532,16 @@ class SettingsController extends Controller
         $validated = $request->validate([
             'offices' => ['required', 'array'],
             'offices.*' => ['array'],
-            'offices.*.*' => [Rule::in(Offices::permissions())],
+            'offices.*.*' => [Rule::in(Offices::allPermissions())],
         ]);
 
         foreach (array_diff(Offices::roles(), [Offices::HEAD]) as $office) {
-            Role::findByName($office, 'web')->syncPermissions($validated['offices'][$office] ?? []);
+            Role::findByName($office, 'web')->syncPermissions(
+                array_intersect($validated['offices'][$office] ?? [], Offices::permissions()),
+            );
         }
+
+        Role::findByName(Offices::ADMIN, 'web')->syncPermissions($validated['offices'][Offices::ADMIN] ?? []);
 
         return back()->with('success', 'Permissions saved.');
     }
@@ -564,6 +580,44 @@ class SettingsController extends Controller
         $user->syncRoles(['member']);
 
         return back()->with('success', "{$user->full_name} is no longer a super admin.");
+    }
+
+    /**
+     * Make someone an Admin, who works across every department with the
+     * permissions ticked for Admins. Any department office they held ends.
+     */
+    public function storeAdmin(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'exists:users,id'],
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = User::findOrFail($validated['user_id']);
+
+        if (! $user->isActive()) {
+            throw ValidationException::withMessages(['user_id' => 'Only an active member can be an Admin.']);
+        }
+
+        if ($user->hasRole('super_admin')) {
+            throw ValidationException::withMessages(['user_id' => 'A super admin can already do everything.']);
+        }
+
+        $user->syncRoles([Offices::ADMIN]);
+
+        return back()->with('success', "{$user->full_name} is now an Admin.");
+    }
+
+    /**
+     * Return an Admin to being a member.
+     */
+    public function destroyAdmin(User $user): RedirectResponse
+    {
+        abort_unless($user->hasRole(Offices::ADMIN), 404);
+
+        $user->syncRoles(['member']);
+
+        return back()->with('success', "{$user->full_name} is no longer an Admin.");
     }
 
     /**

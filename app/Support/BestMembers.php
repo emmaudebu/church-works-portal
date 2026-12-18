@@ -98,7 +98,7 @@ class BestMembers
             ->where('status', 'active')
             ->with('roles:id,name')
             ->get()
-            ->reject(fn (User $member) => $member->hasRole('super_admin') || (! $criteria['include_officers'] && $member->isOfficer()))
+            ->reject(fn (User $member) => $member->hasRole('super_admin') || (! $criteria['include_officers'] && ($member->isOfficer() || $member->hasRole(Offices::ADMIN))))
             ->values();
 
         $services = $held->keyBy('id');

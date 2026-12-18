@@ -25,7 +25,7 @@ class UpdateMemberRequest extends MemberRequest
             ...MemberRules::certificates($member, required: false),
             ...MemberRules::emergencyAndExtra(),
             ...MemberRules::guarantor(),
-            ...($this->user()->hasRole('super_admin') ? MemberRules::department($member->department_id) : []),
+            ...($this->user()->worksAcrossDepartments() ? MemberRules::department($member->department_id) : []),
             'member_id' => ['required', 'string', 'max:30', Rule::unique(User::class)->ignore($member)],
             'photo' => ['nullable', ...MemberRules::photo()],
         ];

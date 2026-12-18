@@ -61,7 +61,7 @@ class PostController extends Controller
         $admin = $request->user();
         $departmentId = CurrentDepartment::idFor($admin);
 
-        abort_unless($departmentId || $admin->hasRole('super_admin'), 422, 'You are not assigned to a department.');
+        abort_unless($departmentId || $admin->worksAcrossDepartments(), 422, 'You are not assigned to a department.');
 
         $data = $this->attributes($request);
 
@@ -177,7 +177,7 @@ class PostController extends Controller
         $admin = $request->user();
 
         abort_unless(
-            $admin->hasRole('super_admin') || ($post->department_id !== null && $admin->canAccessDepartment($post->department_id)),
+            $admin->worksAcrossDepartments() || ($post->department_id !== null && $admin->canAccessDepartment($post->department_id)),
             404,
         );
     }

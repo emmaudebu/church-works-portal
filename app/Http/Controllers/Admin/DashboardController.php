@@ -62,7 +62,7 @@ class DashboardController extends Controller
                 ]),
             'reviews' => $admin->canDo('approve_payments') ? PaymentReviews::list($admin) : [],
             'bestMembers' => BestMembers::forDepartments($departments)->map->toCard(),
-            'bestMemberCriteria' => $admin->hasRole('super_admin') ? Settings::bestMember() : null,
+            'bestMemberCriteria' => $admin->canDo('manage_best_member') ? Settings::bestMember() : null,
         ]);
     }
 }
