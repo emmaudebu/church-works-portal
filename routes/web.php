@@ -155,18 +155,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/positions/{position}/candidates', [AdminElectionController::class, 'storeCandidate'])->name('candidates.store')->middleware('office:manage_elections');
         Route::delete('/candidates/{candidate}', [AdminElectionController::class, 'destroyCandidate'])->name('candidates.destroy')->middleware('office:manage_elections');
 
-        Route::middleware('role:super_admin')->group(function () {
+        Route::post('/current-department', [DepartmentController::class, 'switch'])->name('current-department');
+
+        Route::middleware('office:manage_departments')->group(function () {
             Route::get('/departments', [DepartmentController::class, 'index'])->name('departments');
             Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
             Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
             Route::patch('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
-            Route::post('/current-department', [DepartmentController::class, 'switch'])->name('current-department');
+        });
 
-            Route::put('/best-member', [BestMemberController::class, 'update'])->name('best-member.update');
-            Route::post('/best-member/recalculate', [BestMemberController::class, 'recalculate'])->name('best-member.recalculate');
+        Route::put('/best-member', [BestMemberController::class, 'update'])->name('best-member.update')->middleware('office:manage_best_member');
+        Route::post('/best-member/recalculate', [BestMemberController::class, 'recalculate'])->name('best-member.recalculate')->middleware('office:manage_best_member');
 
-            Route::get('/visitors', VisitorController::class)->name('visitors');
+        Route::get('/visitors', VisitorController::class)->name('visitors')->middleware('office:view_visitors');
 
+        Route::middleware('role:super_admin')->group(function () {
             Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
             Route::post('/settings/branding', [SettingsController::class, 'updateBranding'])->name('settings.branding');
             Route::post('/settings/id-card', [SettingsController::class, 'updateIdCard'])->name('settings.id-card');
@@ -182,6 +185,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/settings/permissions', [SettingsController::class, 'updatePermissions'])->name('settings.permissions');
             Route::post('/settings/super-admins', [SettingsController::class, 'storeSuperAdmin'])->name('settings.super-admins.store');
             Route::delete('/settings/super-admins/{user}', [SettingsController::class, 'destroySuperAdmin'])->name('settings.super-admins.destroy');
+            Route::post('/settings/admins', [SettingsController::class, 'storeAdmin'])->name('settings.admins.store');
+            Route::delete('/settings/admins/{user}', [SettingsController::class, 'destroyAdmin'])->name('settings.admins.destroy');
         });
     });
 });

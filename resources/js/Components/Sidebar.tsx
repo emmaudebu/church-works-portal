@@ -250,7 +250,9 @@ export function SidebarProfile({
                     <span className="block truncate text-xs text-gold-300/80">
                         {user.roles.includes('super_admin')
                             ? 'Super Admin'
-                            : (user.office ?? 'Member')}
+                            : user.roles.includes('admin')
+                              ? 'Admin'
+                              : (user.office ?? 'Member')}
                     </span>
                 </span>
             )}

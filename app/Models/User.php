@@ -107,7 +107,7 @@ class User extends Authenticatable
 
     /**
      * Limit a query to the people an admin works with: a department admin sees
-     * their own department only, a super admin sees their selected department.
+     * their own department only, a super admin or Admin their selected department.
      *
      * @param  Builder<User>  $query
      */
@@ -119,9 +119,17 @@ class User extends Authenticatable
 
         if ($departmentId) {
             $query->where('department_id', $departmentId);
-        } elseif (! $admin->hasRole('super_admin')) {
+        } elseif (! $admin->worksAcrossDepartments()) {
             $query->whereRaw('1 = 0');
         }
+    }
+
+    /**
+     * Whether this person works in every department: a super admin, or an Admin.
+     */
+    public function worksAcrossDepartments(): bool
+    {
+        return $this->hasAnyRole(['super_admin', Offices::ADMIN]);
     }
 
     /**
@@ -129,7 +137,7 @@ class User extends Authenticatable
      */
     public function canAccessDepartment(int $departmentId): bool
     {
-        return $this->hasRole('super_admin')
+        return $this->worksAcrossDepartments()
             || ($this->isOfficer() && $this->department_id === $departmentId);
     }
 
@@ -158,6 +166,10 @@ class User extends Authenticatable
             return true;
         }
 
+        if ($this->hasRole(Offices::ADMIN)) {
+            return ! $member->hasRole('super_admin');
+        }
+
         return $this->isOfficer()
             && $this->department_id !== null
             && $this->department_id === $member->department_id
@@ -167,6 +179,7 @@ class User extends Authenticatable
     /**
      * Whether this admin may change someone's record. Officers can only act on
      * ordinary members, so they can not suspend or take over a fellow officer.
+     * Only a super admin can act on an Admin.
      */
     public function canManage(User $member): bool
     {
@@ -174,8 +187,16 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->hasRole('super_admin')
-            || ($this->canView($member) && $this->canDo('manage_members') && ! $member->isOfficer());
+        if ($this->hasRole('super_admin')) {
+            return true;
+        }
+
+        if ($member->hasRole(Offices::ADMIN)) {
+            return false;
+        }
+
+        return $this->canView($member) && $this->canDo('manage_members')
+            && ($this->hasRole(Offices::ADMIN) || ! $member->isOfficer());
     }
 
     public function photoUrl(): ?string
@@ -224,7 +245,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->hasRole('super_admin') || $this->isOfficer();
+        return $this->worksAcrossDepartments() || $this->isOfficer();
     }
 
     /**
@@ -245,11 +266,12 @@ class User extends Authenticatable
 
     /**
      * Whether this person may give out offices and set the bank account of a
-     * department: a super admin anywhere, or the Head of that department.
+     * department: a super admin or an Admin allowed to manage departments
+     * anywhere, or the Head of that department.
      */
     public function leadsDepartment(int $departmentId): bool
     {
-        return $this->hasRole('super_admin')
+        return $this->canDo('manage_departments')
             || ($this->hasRole(Offices::HEAD) && $this->department_id === $departmentId);
     }
 

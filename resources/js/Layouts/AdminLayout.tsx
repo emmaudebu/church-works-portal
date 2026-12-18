@@ -142,7 +142,7 @@ const navItems: NavItem[] = [
         icon: Building2,
         group: 'Manage',
         motion: HOP,
-        superAdmin: true,
+        permission: 'manage_departments',
     },
     {
         label: 'Visitors',
@@ -150,7 +150,7 @@ const navItems: NavItem[] = [
         icon: UsersRound,
         group: 'Manage',
         motion: POP,
-        superAdmin: true,
+        permission: 'view_visitors',
     },
     {
         label: 'Settings',
@@ -179,22 +179,34 @@ function SidebarNav({
     collapsed: boolean;
     isSuperAdmin: boolean;
 }) {
-    const { auth, pendingReceipts } = usePage<PageProps>().props;
-    const { department_id: departmentId, permissions } = auth.user;
+    const { auth, pendingReceipts, departmentContext } =
+        usePage<PageProps>().props;
+    const { department_id: departmentId, permissions, roles } = auth.user;
     const entering = useMenuEntrance();
+    const isChurchAdmin = roles.includes('admin');
+
+    /**
+     * Officers manage their own department's page. An Admin who can not open
+     * the Departments page manages the one they are working in instead.
+     */
+    const pageDepartment = isChurchAdmin
+        ? permissions.includes('manage_departments')
+            ? null
+            : (departmentContext?.current_id ?? departmentId)
+        : departmentId;
 
     const ownDepartment: NavItem[] =
         !isSuperAdmin &&
-        departmentId &&
+        pageDepartment &&
         permissions.includes('manage_department')
             ? [
                   {
-                      label: 'My department',
+                      label: isChurchAdmin ? 'Department page' : 'My department',
                       route: 'admin.departments.manage',
                       icon: Building2,
                       group: 'Manage',
                       motion: HOP,
-                      params: departmentId,
+                      params: pageDepartment,
                   },
               ]
             : [];

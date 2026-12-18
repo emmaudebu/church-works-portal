@@ -16,17 +16,19 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (Offices::permissions() as $permission) {
+        foreach (Offices::allPermissions() as $permission) {
             Permission::findOrCreate($permission, 'web');
         }
 
-        foreach (['super_admin', 'member', ...Offices::roles()] as $name) {
+        foreach (['super_admin', Offices::ADMIN, 'member', ...Offices::roles()] as $name) {
             $role = Role::findOrCreate($name, 'web');
 
             if ($name === Offices::HEAD) {
                 $role->syncPermissions(Offices::permissions());
             } elseif ($name === 'vice_head' && $role->permissions()->doesntExist()) {
                 $role->syncPermissions(array_diff(Offices::permissions(), ['approve_payments']));
+            } elseif ($name === Offices::ADMIN && $role->permissions()->doesntExist()) {
+                $role->syncPermissions(Offices::ADMIN_DEFAULTS);
             } elseif (isset(Offices::DEFAULTS[$name]) && $role->permissions()->doesntExist()) {
                 $role->syncPermissions(Offices::DEFAULTS[$name]);
             }

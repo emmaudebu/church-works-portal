@@ -120,7 +120,7 @@ class DepartmentContentController extends Controller
      */
     private function officeManager(Request $request, Department $department): array
     {
-        $isSuperAdmin = $request->user()->hasRole('super_admin');
+        $canAppointHead = $request->user()->canDo('manage_departments');
 
         $people = $department->users()
             ->where('status', 'active')
@@ -128,7 +128,7 @@ class DepartmentContentController extends Controller
             ->orderBy('full_name')
             ->get();
 
-        $locked = fn (User $user) => $user->hasRole('super_admin') || (! $isSuperAdmin && $user->hasRole(Offices::HEAD));
+        $locked = fn (User $user) => $user->worksAcrossDepartments() || (! $canAppointHead && $user->hasRole(Offices::HEAD));
 
         return [
             'officers' => $people->filter->isOfficer()->values()->map(fn (User $user) => [
@@ -140,7 +140,7 @@ class DepartmentContentController extends Controller
                 'id' => $user->id,
                 'full_name' => $user->office() ? "{$user->full_name} ({$user->office()})" : $user->full_name,
             ]),
-            'offices' => $isSuperAdmin ? Offices::LABELS : collect(Offices::LABELS)->except(Offices::HEAD),
+            'offices' => $canAppointHead ? Offices::LABELS : collect(Offices::LABELS)->except(Offices::HEAD),
         ];
     }
 

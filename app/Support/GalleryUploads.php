@@ -31,7 +31,7 @@ class GalleryUploads
             return null;
         }
 
-        $departmentId = $user->hasRole('super_admin') ? CurrentDepartment::forNewRecords($user) : $user->department_id;
+        $departmentId = $user->worksAcrossDepartments() ? CurrentDepartment::forNewRecords($user) : $user->department_id;
 
         return $departmentId ? Department::find($departmentId) : null;
     }

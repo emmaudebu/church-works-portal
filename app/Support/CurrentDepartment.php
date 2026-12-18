@@ -11,11 +11,11 @@ class CurrentDepartment
 
     /**
      * The department an admin is working in. Department admins are fixed to their
-     * own; a super admin picks one, and null means all departments.
+     * own; a super admin or Admin picks one, and null means all departments.
      */
     public static function idFor(User $user): ?int
     {
-        if (! $user->hasRole('super_admin')) {
+        if (! $user->worksAcrossDepartments()) {
             return $user->department_id;
         }
 

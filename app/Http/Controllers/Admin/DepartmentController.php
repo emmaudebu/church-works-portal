@@ -46,7 +46,7 @@ class DepartmentController extends Controller
             'icons' => Department::ICONS,
             'offices' => Offices::LABELS,
             'candidates' => User::where('status', 'active')
-                ->withoutRole(['super_admin', ...Offices::roles()])
+                ->withoutRole(['super_admin', Offices::ADMIN, ...Offices::roles()])
                 ->orderBy('full_name')
                 ->get(['id', 'full_name']),
         ]);
@@ -160,7 +160,7 @@ class DepartmentController extends Controller
         $picture = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
 
         $validated = $request->validate([
-            ...($admin->hasRole('super_admin') ? [
+            ...($admin->canDo('manage_departments') ? [
                 'name' => ['required', 'string', 'max:100', Rule::unique('departments')->ignore($department)],
                 'icon' => ['required', Rule::in(Department::ICONS)],
             ] : []),
@@ -213,22 +213,22 @@ class DepartmentController extends Controller
     {
         abort_unless($request->user()->leadsDepartment($department->id), 403);
 
-        $isSuperAdmin = $request->user()->hasRole('super_admin');
+        $managesDepartments = $request->user()->canDo('manage_departments');
 
         $validated = $request->validate([
             'user_id' => ['required', Rule::exists('users', 'id')->where('status', 'active')
-                ->when(! $isSuperAdmin, fn ($rule) => $rule->where('department_id', $department->id))],
+                ->when(! $managesDepartments, fn ($rule) => $rule->where('department_id', $department->id))],
             'office' => [
-                $isSuperAdmin ? 'nullable' : 'required',
-                Rule::in($isSuperAdmin ? Offices::roles() : array_diff(Offices::roles(), [Offices::HEAD])),
+                $managesDepartments ? 'nullable' : 'required',
+                Rule::in($managesDepartments ? Offices::roles() : array_diff(Offices::roles(), [Offices::HEAD])),
             ],
         ]);
 
         $office = $validated['office'] ?? Offices::HEAD;
         $user = User::findOrFail($validated['user_id']);
 
-        abort_if($user->hasRole('super_admin'), 422, 'A super admin can not hold a department office.');
-        abort_if(! $isSuperAdmin && $user->hasRole(Offices::HEAD), 403);
+        abort_if($user->worksAcrossDepartments(), 422, 'A super admin or Admin can not hold a department office.');
+        abort_if(! $managesDepartments && $user->hasRole(Offices::HEAD), 403);
 
         $holder = User::role($office)->where('department_id', $department->id)->whereKeyNot($user->id)->first();
 
@@ -251,7 +251,7 @@ class DepartmentController extends Controller
     {
         abort_unless($request->user()->leadsDepartment($department->id), 403);
         abort_unless($user->department_id === $department->id && $user->isOfficer(), 404);
-        abort_if(! $request->user()->hasRole('super_admin') && $user->hasRole(Offices::HEAD), 403);
+        abort_if(! $request->user()->canDo('manage_departments') && $user->hasRole(Offices::HEAD), 403);
 
         $user->syncRoles(['member']);
 
@@ -259,10 +259,12 @@ class DepartmentController extends Controller
     }
 
     /**
-     * Set the department a super admin is working in.
+     * Set the department a super admin or Admin is working in.
      */
     public function switch(Request $request): RedirectResponse
     {
+        abort_unless($request->user()->worksAcrossDepartments(), 403);
+
         $validated = $request->validate([
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
         ]);

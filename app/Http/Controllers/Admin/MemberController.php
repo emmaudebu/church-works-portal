@@ -124,7 +124,7 @@ class MemberController extends Controller
 
         return Inertia::render('Admin/Members/Edit', [
             'member' => $this->present($member),
-            'departments' => $request->user()->hasRole('super_admin')
+            'departments' => $request->user()->worksAcrossDepartments()
                 ? Department::where('status', 'active')->orWhere('id', $member->department_id)->orderBy('name')->get(['id', 'name'])
                 : null,
             'units' => Unit::orderBy('name')->get(['department_id', 'name'])->groupBy('department_id')->map->pluck('name'),
