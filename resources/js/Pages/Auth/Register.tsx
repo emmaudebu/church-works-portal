@@ -483,7 +483,7 @@ export default function Register({
             {restored && (
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">
                     <p>
-                        We kept what you typed earlier. Any photo or certificate
+                        We kept what you typed earlier. Your passport photo
                         needs choosing again.
                     </p>
                     <button
@@ -581,7 +581,7 @@ export default function Register({
                             title="Your walk with God"
                             tone={current.soft}
                         >
-                            <FaithFields form={form} />
+                            <FaithFields form={form} withCertificates={false} />
                         </Panel>
                     </>
                 )}

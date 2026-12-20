@@ -132,6 +132,7 @@ test('removing an officer returns them to being a member', function () {
 });
 
 test('each office only reaches its own screens', function (string $office, array $allowed, array $forbidden) {
+    $this->travelTo('2026-11-03 10:00:00');
     $user = officer($this, $office);
 
     foreach ($allowed as $uri) {

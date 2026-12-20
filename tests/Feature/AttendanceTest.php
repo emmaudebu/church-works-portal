@@ -206,8 +206,12 @@ test('members can not use the scanner', function () {
 });
 
 test('the scanner opens the only live service directly', function () {
+    $this->travelTo('2026-11-03 10:00:00');
+    $this->service->delete();
+    $service = Service::factory()->create(['department_id' => $this->technical->id]);
+
     $this->actingAs($this->admin)->get('/admin/scanner')
-        ->assertRedirect(route('admin.scanner.show', $this->service, absolute: false));
+        ->assertRedirect(route('admin.scanner.show', $service, absolute: false));
 });
 
 test('recurring sunday and wednesday services are generated once for active departments only', function () {

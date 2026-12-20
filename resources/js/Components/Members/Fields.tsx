@@ -512,9 +512,11 @@ export function UnitFields({
 export function FaithFields({
     form,
     certificateUrls,
+    withCertificates = true,
 }: {
     form: BioFormProps;
     certificateUrls?: { foundation: string | null; wofbi: string | null };
+    withCertificates?: boolean;
 }) {
     return (
         <div className="space-y-3">
@@ -548,11 +550,13 @@ export function FaithFields({
                     type="date"
                     max={today()}
                 />
-                <CertificateUpload
-                    form={form}
-                    certificate="foundation_certificate"
-                    certificateUrl={certificateUrls?.foundation}
-                />
+                {withCertificates && (
+                    <CertificateUpload
+                        form={form}
+                        certificate="foundation_certificate"
+                        certificateUrl={certificateUrls?.foundation}
+                    />
+                )}
             </Question>
             <Question
                 form={form}
@@ -560,12 +564,14 @@ export function FaithFields({
                 label="Have you attended Word of Faith Bible Institute (WOFBI)?"
             >
                 <WofbiLevels form={form} />
-                <CertificateUpload
-                    form={form}
-                    certificate="wofbi_certificate"
-                    certificateUrl={certificateUrls?.wofbi}
-                    label="Upload your latest WOFBI certificate (PDF or photo)"
-                />
+                {withCertificates && (
+                    <CertificateUpload
+                        form={form}
+                        certificate="wofbi_certificate"
+                        certificateUrl={certificateUrls?.wofbi}
+                        label="Upload your latest WOFBI certificate (PDF or photo)"
+                    />
+                )}
             </Question>
         </div>
     );
