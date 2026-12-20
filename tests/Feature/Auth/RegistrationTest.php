@@ -170,25 +170,21 @@ test('only images are accepted as photos', function () {
         ->assertSessionHasErrors('photo');
 });
 
-test('saying yes to a class requires its certificate', function (string $answer, string $certificate) {
-    $data = [...$this->registration, 'foundation_class_done' => false, 'foundation_certificate' => null, $answer => true];
-    $data[$certificate] = null;
-
-    $this->post('/register', $data)->assertSessionHasErrors($certificate);
-
-    expect(User::count())->toBe(0);
-})->with([
-    ['foundation_class_done', 'foundation_certificate'],
-    ['wofbi_done', 'wofbi_certificate'],
-]);
-
-test('the wizard stops at the church step without the certificate', function () {
-    $this->post('/register/check?step=2', [
-        'department_id' => $this->technical->id,
-        'unit' => 'Sound',
-        'foundation_class_done' => true,
+test('saying yes to a class at registration needs no certificate', function () {
+    $this->post('/register', [
+        ...$this->registration,
+        'foundation_certificate' => null,
         'wofbi_done' => true,
-    ])->assertSessionHasErrors(['foundation_certificate', 'wofbi_certificate']);
+        'wofbi_levels' => ['bcc'],
+        'wofbi_certificate' => null,
+    ])->assertSessionHasNoErrors();
+
+    $user = User::firstWhere('phone', '+2348012345678');
+
+    expect($user->foundation_class_done)->toBeTrue()
+        ->and($user->wofbi_done)->toBeTrue()
+        ->and($user->foundation_certificate)->toBeNull()
+        ->and($user->wofbi_certificate)->toBeNull();
 });
 
 test('saying no needs no certificate', function () {

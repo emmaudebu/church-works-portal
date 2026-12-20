@@ -42,7 +42,7 @@ class RegisterMemberRequest extends MemberRequest
                 ...MemberRules::church($this->integer('department_id') ?: null),
                 ...MemberRules::faith(required: true),
                 'wofbi_levels' => ['required_if_accepted:wofbi_done', 'nullable', 'array'],
-                ...MemberRules::certificates(),
+                ...MemberRules::certificates(required: false),
             ],
             3 => [
                 ...Arr::except(MemberRules::emergencyAndExtra(), 'marital_status'),
