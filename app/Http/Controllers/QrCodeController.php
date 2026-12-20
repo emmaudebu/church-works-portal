@@ -49,7 +49,7 @@ class QrCodeController extends Controller
 
         return Inertia::render('IdCard', [
             'member' => [
-                ...$user->only(['full_name', 'member_id', 'unit']),
+                ...$user->only(['full_name', 'member_id']),
                 'department' => $user->department?->name,
                 'office' => $user->office() ?? 'Member',
                 'photo_url' => $user->photoUrl(),

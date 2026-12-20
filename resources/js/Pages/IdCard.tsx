@@ -13,7 +13,6 @@ interface CardProps {
 interface Member {
     full_name: string;
     member_id: string | null;
-    unit: string | null;
     department: string | null;
     office: string;
     photo_url: string | null;
@@ -109,11 +108,6 @@ function Front({ member, card, logo }: CardProps) {
                 <p className="mt-[0.15em] text-[1.1em] font-bold uppercase italic tracking-wide text-primary-700">
                     {member.office}
                 </p>
-                {member.unit && (
-                    <p className="text-[0.75em] text-neutral-600">
-                        {member.unit}
-                    </p>
-                )}
             </div>
 
             <footer className="relative mt-auto flex min-h-[3.6em] items-center justify-center bg-primary-700 px-[0.8em] py-[0.7em] text-center">

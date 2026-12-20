@@ -66,13 +66,16 @@ test('a suspended member has no code or card', function () {
     $this->actingAs($this->admin)->get(route('id-card', $this->member))->assertForbidden();
 });
 
-test('the id card shows the member details', function () {
+test('the id card shows the member details but not their unit', function () {
+    $this->member->update(['unit' => 'Sound']);
+
     $this->actingAs($this->admin)->get(route('id-card', $this->member))
         ->assertInertia(fn (Assert $page) => $page
             ->component('IdCard')
             ->where('member.full_name', $this->member->full_name)
             ->where('member.department', 'Technical Department')
-            ->where('member.office', 'Member'));
+            ->where('member.office', 'Member')
+            ->missing('member.unit'));
 });
 
 test('a member can not open someone else id card', function () {
