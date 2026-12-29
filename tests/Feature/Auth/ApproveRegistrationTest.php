@@ -4,6 +4,7 @@ use App\Models\Department;
 use App\Models\User;
 use App\Notifications\AccountApproved;
 use App\Notifications\NewRegistration;
+use App\Support\Offices;
 use App\Support\Settings;
 use Database\Seeders\DepartmentSeeder;
 use Database\Seeders\RoleSeeder;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     $this->seed([RoleSeeder::class, DepartmentSeeder::class]);
@@ -20,16 +22,19 @@ beforeEach(function () {
 
     $this->technical = Department::firstWhere('slug', 'technical-department');
     $this->superAdmin = User::factory()->create()->assignRole('super_admin');
+    $this->head = User::factory()->create(['department_id' => $this->technical->id])->assignRole(Offices::HEAD);
     $this->newcomer = User::factory()->pending()->create([
         'department_id' => $this->technical->id,
         'photo' => UploadedFile::fake()->image('me.jpg')->store('photos', 'local'),
     ])->assignRole('member');
 });
 
-test('a new registration emails each active super admin an approve button', function () {
+test('a new registration emails super admins, Admins and the Head of their department an approve button', function () {
     Notification::fake();
+    $admin = User::factory()->create()->assignRole(Offices::ADMIN);
     $suspendedSuperAdmin = User::factory()->suspended()->create()->assignRole('super_admin');
-    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+    $otherHead = User::factory()->create(['department_id' => Department::create(['name' => 'Hospitality', 'slug' => 'hospitality', 'status' => 'active'])->id])->assignRole(Offices::HEAD);
+    $secretary = User::factory()->create(['department_id' => $this->technical->id])->assignRole('secretary');
 
     $this->post('/register', [
         'surname' => 'Newman', 'first_name' => 'Grace', 'gender' => 'female', 'marital_status' => 'single',
@@ -45,14 +50,23 @@ test('a new registration emails each active super admin an approve button', func
 
     $grace = User::firstWhere('email', 'grace@example.com');
 
-    Notification::assertSentTo($this->superAdmin, NewRegistration::class, function (NewRegistration $notification) use ($grace) {
-        $mail = $notification->toMail($this->superAdmin);
+    foreach ([$this->superAdmin, $admin, $this->head] as $approver) {
+        Notification::assertSentTo($approver, NewRegistration::class, function (NewRegistration $notification) use ($grace, $approver) {
+            $mail = $notification->toMail($approver);
 
-        return $notification->member->is($grace)
-            && str_starts_with($mail->actionUrl, route('register.approve', $grace))
-            && str_contains($mail->actionUrl, 'signature=');
-    });
-    Notification::assertNotSentTo([$suspendedSuperAdmin, $head], NewRegistration::class);
+            return $notification->member->is($grace)
+                && str_starts_with($mail->actionUrl, route('register.approve', $grace))
+                && str_contains($mail->actionUrl, 'signature=');
+        });
+    }
+    Notification::assertNotSentTo([$suspendedSuperAdmin, $otherHead, $secretary], NewRegistration::class);
+});
+
+test('an Admin not allowed to approve members is not emailed', function () {
+    $admin = User::factory()->create()->assignRole(Offices::ADMIN);
+    Role::findByName(Offices::ADMIN, 'web')->revokePermissionTo('manage_members');
+
+    expect(NewRegistration::approvers($this->newcomer)->modelKeys())->not->toContain($admin->id);
 });
 
 test('the new registration email is not sent when switched off', function () {
@@ -83,6 +97,15 @@ test('the approve link shows the person without logging in, and only the tap app
     $this->assertGuest();
 });
 
+test('the Head of Department approves from their own link', function () {
+    Notification::fake();
+    $link = NewRegistration::approvalUrl($this->newcomer, $this->head);
+
+    $this->post($link)->assertRedirect($link);
+
+    expect($this->newcomer->fresh()->status)->toBe('active');
+});
+
 test('an approved person is not approved or emailed again', function () {
     Notification::fake();
     $this->newcomer->update(['status' => 'active']);
@@ -92,7 +115,7 @@ test('an approved person is not approved or emailed again', function () {
     Notification::assertNothingSent();
 });
 
-test('an expired, changed or no longer super admin link shows nothing and approves no one', function (string $url) {
+test('an expired, changed or no longer allowed link shows nothing and approves no one', function (string $url) {
     $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->where('member', null));
     $this->post($url)->assertForbidden();
 
@@ -112,6 +135,12 @@ test('an expired, changed or no longer super admin link shows nothing and approv
     'no longer a super admin' => function () {
         $url = NewRegistration::approvalUrl($this->newcomer, $this->superAdmin);
         $this->superAdmin->syncRoles(['member']);
+
+        return $url;
+    },
+    'Head moved to another department' => function () {
+        $url = NewRegistration::approvalUrl($this->newcomer, $this->head);
+        $this->head->update(['department_id' => Department::create(['name' => 'Hospitality', 'slug' => 'hospitality', 'status' => 'active'])->id]);
 
         return $url;
     },

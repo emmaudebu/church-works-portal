@@ -15,7 +15,7 @@ class MailSettings
     /** Emails an admin may switch off. The password reset email is always sent. */
     public const EMAILS = [
         'registration_received' => 'Registration received',
-        'new_registration' => 'New registration (to super admins)',
+        'new_registration' => 'New registration (to admins and the Head of Department)',
         'account_approved' => 'Account approved',
         'password_changed' => 'Password changed',
     ];

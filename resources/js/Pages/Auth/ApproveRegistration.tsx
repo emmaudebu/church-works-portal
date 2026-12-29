@@ -42,7 +42,7 @@ const initials = (name: string) =>
         .join('')
         .toUpperCase();
 
-/** Shown when the link is expired, changed, or its super admin lost the role. */
+/** Shown when the link is expired, changed, or its approver may no longer approve. */
 function LinkExpired() {
     return (
         <section className="mt-6 animate-fade-up rounded-2xl border border-neutral-200 bg-white p-6 text-center shadow-soft">
@@ -51,9 +51,8 @@ function LinkExpired() {
             </span>
             <h1 className="mt-4 text-2xl">This link no longer works</h1>
             <p className="mx-auto mt-2 max-w-sm text-neutral-600">
-                Approve links last a week and only work for the super admin they
-                were sent to. Log in and approve them from the Members page
-                instead.
+                Approve links last a week and only work for the person they were
+                sent to. Log in and approve them from the Members page instead.
             </p>
             <Link
                 href={route('admin.members', { status: 'pending' })}

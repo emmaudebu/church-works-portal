@@ -4,10 +4,12 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Support\MailSettings;
+use App\Support\Offices;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
 
@@ -29,8 +31,24 @@ class NewRegistration extends Notification implements ShouldQueue
     }
 
     /**
-     * The approve link for one super admin. It stops working once they are no
-     * longer a super admin, or after a week.
+     * Who is emailed: super admins, Admins and the Head of the person's
+     * department, as long as they may approve members.
+     *
+     * @return Collection<int, User>
+     */
+    public static function approvers(User $member): Collection
+    {
+        return User::where('status', 'active')
+            ->where(fn ($query) => $query->role(['super_admin', Offices::ADMIN])
+                ->orWhere(fn ($query) => $query->role(Offices::HEAD)->where('department_id', $member->department_id)))
+            ->get()
+            ->filter(fn (User $approver) => $approver->canManage($member))
+            ->values();
+    }
+
+    /**
+     * The approve link for one approver. It stops working once they may no
+     * longer approve the person, or after a week.
      */
     public static function approvalUrl(User $member, User $approver): string
     {
