@@ -9,6 +9,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { PageProps } from '@/types';
+import { actionGrid } from '@/lib/layout';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -106,9 +107,9 @@ export default function Services({
                 {services.data.map((service) => (
                     <li
                         key={service.id}
-                        className="card flex flex-wrap items-center gap-3 p-4"
+                        className="card flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center"
                     >
-                        <div className="min-w-0 flex-1 basis-56">
+                        <div className="min-w-0 flex-1 sm:basis-56">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="font-sans text-base font-semibold">
                                     {service.title}
@@ -130,10 +131,10 @@ export default function Services({
                                 {service.attendance_count} checked in
                             </p>
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className={actionGrid}>
                             <Link
                                 href={route('admin.scanner.show', service.id)}
-                                className="inline-flex items-center rounded-lg bg-primary-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+                                className="inline-flex items-center justify-center rounded-lg bg-primary-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
                             >
                                 Scanner
                             </Link>
@@ -142,7 +143,7 @@ export default function Services({
                                     href={route('admin.attendance-log', {
                                         service: service.id,
                                     })}
-                                    className="inline-flex items-center rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+                                    className="inline-flex items-center justify-center rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
                                 >
                                     Attendance log
                                 </Link>

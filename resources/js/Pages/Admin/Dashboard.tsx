@@ -10,10 +10,12 @@ import {
     CalendarCheck,
     Hourglass,
     LucideIcon,
+    Newspaper,
     ScanLine,
     ShieldOff,
     UserCheck,
     Users,
+    Vote,
 } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 
@@ -22,25 +24,30 @@ function StatCard({
     value,
     icon: Icon,
     href,
+    wide = false,
 }: {
     label: string;
     value: number | string;
     icon: LucideIcon;
     href: string;
+    /** Takes a whole row on phones, so it lies on its side there too. */
+    wide?: boolean;
 }) {
     return (
         <Link
             href={href}
-            className="card flex items-center gap-4 p-5 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+            className={`card flex p-4 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 sm:p-5 ${wide ? 'col-span-2 flex-row items-center gap-4 xl:col-span-1' : 'flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4'}`}
         >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-50 text-primary-700">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-50 text-primary-700 sm:h-11 sm:w-11">
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <span>
-                <span className="block text-3xl font-semibold tabular-nums">
+            <span className="min-w-0">
+                <span className="block text-2xl font-semibold tabular-nums sm:text-3xl">
                     {value}
                 </span>
-                <span className="text-sm text-neutral-600">{label}</span>
+                <span className="text-sm leading-tight text-neutral-600">
+                    {label}
+                </span>
             </span>
         </Link>
     );
@@ -86,6 +93,15 @@ export default function Dashboard({
     const { office, permissions } = usePage<PageProps>().props.auth.user;
     const heading = office ? `Welcome, ${office}` : 'Admin Dashboard';
 
+    /** A lone shortcut beside Start attendance fills the row on phones. */
+    const shortcutSpan =
+        [
+            permissions.includes('manage_posts'),
+            permissions.includes('manage_elections'),
+        ].filter(Boolean).length === 1
+            ? 'col-span-2'
+            : '';
+
     const members = (status?: string) =>
         route('admin.members', status ? { status } : {});
 
@@ -98,11 +114,11 @@ export default function Dashboard({
                     <h1 className="text-3xl">{heading}</h1>
                     <div className="gold-rule" />
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
                     {permissions.includes('take_attendance') && (
                         <Link
                             href={route('admin.scanner')}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+                            className="col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-primary-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 sm:py-2.5"
                         >
                             <ScanLine
                                 size={20}
@@ -115,16 +131,26 @@ export default function Dashboard({
                     {permissions.includes('manage_posts') && (
                         <Link
                             href={route('admin.posts.create')}
-                            className="inline-flex items-center rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+                            className={`${shortcutSpan} inline-flex items-center justify-center gap-2 rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2`}
                         >
+                            <Newspaper
+                                size={18}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
                             New post
                         </Link>
                     )}
                     {permissions.includes('manage_elections') && (
                         <Link
                             href={route('admin.elections')}
-                            className="inline-flex items-center rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+                            className={`${shortcutSpan} inline-flex items-center justify-center gap-2 rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2`}
                         >
+                            <Vote
+                                size={18}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
                             New election
                         </Link>
                     )}
@@ -137,7 +163,7 @@ export default function Dashboard({
                 </div>
             )}
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
                 <StatCard
                     label="Total members"
                     value={stats.total}
@@ -167,6 +193,7 @@ export default function Dashboard({
                     value={stats.pending}
                     icon={Hourglass}
                     href={members('pending')}
+                    wide
                 />
             </div>
 
