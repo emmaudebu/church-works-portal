@@ -23,12 +23,12 @@ function StatTile({
     icon: LucideIcon;
 }) {
     return (
-        <div className="card flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-50 text-primary-700">
+        <div className="card flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-50 text-primary-700 sm:h-11 sm:w-11">
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <span>
-                <span className="block text-3xl font-semibold tabular-nums">
+            <span className="min-w-0">
+                <span className="block text-2xl font-semibold tabular-nums sm:text-3xl">
                     {value.toLocaleString()}
                 </span>
                 <span className="text-sm font-medium">{label}</span>
@@ -88,7 +88,7 @@ export default function Visitors({
                 </p>
             </div>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 <StatTile
                     label="Online now"
                     value={summary.online}

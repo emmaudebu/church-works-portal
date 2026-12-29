@@ -11,11 +11,19 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import StatusBadge from '@/Components/StatusBadge';
 import AdminLayout from '@/Layouts/AdminLayout';
+import { actionGrid } from '@/lib/layout';
 import { naira } from '@/lib/money';
 import { useWhatsapp } from '@/lib/whatsapp';
 import { MemberRecord } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { History, MessageCircle } from 'lucide-react';
+import {
+    Ban,
+    History,
+    IdCard,
+    KeyRound,
+    MessageCircle,
+    Pencil,
+} from 'lucide-react';
 import { FormEventHandler, PropsWithChildren } from 'react';
 
 type Log = {
@@ -107,98 +115,128 @@ export default function Show({
             <Head title={member.full_name} />
 
             <div className="max-w-4xl space-y-6">
-                <section className="card flex flex-wrap items-center gap-4 border-t-2 border-gold-500 p-4 sm:p-6">
-                    <PhotoPreview
-                        name={member.full_name}
-                        src={member.photo_url}
-                        className="h-20 w-20 text-xl"
-                    />
-                    <div className="min-w-0 flex-1 basis-48">
-                        <h1 className="text-2xl">{member.full_name}</h1>
-                        <p className="text-sm text-neutral-600">
-                            {member.member_id ?? 'No member ID'} ·{' '}
-                            {member.department ?? 'No department'}
-                        </p>
-                        <div className="mt-2">
-                            <StatusBadge status={member.status} />
+                <section className="card border-t-2 border-gold-500 p-4 sm:p-6">
+                    <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:gap-5 sm:text-left">
+                        <PhotoPreview
+                            name={member.full_name}
+                            src={member.photo_url}
+                            className="h-24 w-24 text-2xl sm:h-20 sm:w-20 sm:text-xl"
+                        />
+                        <div className="min-w-0 flex-1">
+                            <h1 className="break-words text-2xl leading-tight">
+                                {member.full_name}
+                            </h1>
+                            <p className="mt-1 text-sm text-neutral-600">
+                                {member.member_id ?? 'No member ID'} ·{' '}
+                                {member.department ?? 'No department'}
+                            </p>
+                            <div className="mt-2">
+                                <StatusBadge status={member.status} />
+                            </div>
                         </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        {member.phone && (
-                            <a
-                                href={whatsapp.greeting(
-                                    member.phone,
-                                    member.full_name,
-                                )}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-2 rounded-lg border border-primary-700 px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+
+                    <div className="mt-5 space-y-2 border-t border-neutral-200 pt-4 sm:flex sm:flex-wrap sm:gap-2 sm:space-y-0">
+                        {can_manage && member.status === 'pending' && (
+                            <PrimaryButton
+                                type="button"
+                                className="w-full py-3 sm:w-auto sm:py-2.5"
+                                onClick={() => approveMembers([member.id])}
                             >
-                                <MessageCircle
-                                    size={20}
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                />
-                                WhatsApp
-                            </a>
+                                Approve
+                            </PrimaryButton>
                         )}
-                        {member.status === 'active' && (
-                            <a
-                                href={route('id-card', member.id)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center rounded-lg border border-primary-700 px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                        {can_manage && member.status === 'suspended' && (
+                            <PrimaryButton
+                                type="button"
+                                className="w-full py-3 sm:w-auto sm:py-2.5"
+                                onClick={() => actions.reactivate(member)}
                             >
-                                Print ID card
-                            </a>
+                                Reactivate
+                            </PrimaryButton>
                         )}
-                        {can_manage && (
-                            <>
-                                <Link
-                                    href={route(
-                                        'admin.members.edit',
-                                        member.id,
+                        <div className={`${actionGrid} sm:contents`}>
+                            {member.phone && (
+                                <a
+                                    href={whatsapp.greeting(
+                                        member.phone,
+                                        member.full_name,
                                     )}
-                                    className="inline-flex items-center rounded-lg border border-primary-700 px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
                                 >
-                                    Edit
-                                </Link>
-                                {member.status === 'pending' && (
-                                    <PrimaryButton
-                                        type="button"
+                                    <MessageCircle
+                                        size={16}
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                    />
+                                    WhatsApp
+                                </a>
+                            )}
+                            {member.status === 'active' && (
+                                <a
+                                    href={route('id-card', member.id)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                                >
+                                    <IdCard
+                                        size={16}
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                    />
+                                    Print ID card
+                                </a>
+                            )}
+                            {can_manage && (
+                                <>
+                                    <Link
+                                        href={route(
+                                            'admin.members.edit',
+                                            member.id,
+                                        )}
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                                    >
+                                        <Pencil
+                                            size={16}
+                                            strokeWidth={1.75}
+                                            aria-hidden="true"
+                                        />
+                                        Edit
+                                    </Link>
+                                    <SecondaryButton
+                                        className="gap-1.5"
                                         onClick={() =>
-                                            approveMembers([member.id])
+                                            actions.resetPassword(member)
                                         }
                                     >
-                                        Approve
-                                    </PrimaryButton>
-                                )}
-                                {member.status === 'suspended' ? (
-                                    <PrimaryButton
-                                        type="button"
-                                        onClick={() =>
-                                            actions.reactivate(member)
-                                        }
-                                    >
-                                        Reactivate
-                                    </PrimaryButton>
-                                ) : (
-                                    <DangerButton
-                                        type="button"
-                                        onClick={() => actions.suspend(member)}
-                                    >
-                                        Suspend
-                                    </DangerButton>
-                                )}
-                                <SecondaryButton
-                                    onClick={() =>
-                                        actions.resetPassword(member)
-                                    }
-                                >
-                                    Reset password
-                                </SecondaryButton>
-                            </>
-                        )}
+                                        <KeyRound
+                                            size={16}
+                                            strokeWidth={1.75}
+                                            aria-hidden="true"
+                                        />
+                                        Reset password
+                                    </SecondaryButton>
+                                    {member.status !== 'suspended' && (
+                                        <DangerButton
+                                            type="button"
+                                            className="gap-1.5"
+                                            onClick={() =>
+                                                actions.suspend(member)
+                                            }
+                                        >
+                                            <Ban
+                                                size={16}
+                                                strokeWidth={1.75}
+                                                aria-hidden="true"
+                                            />
+                                            Suspend
+                                        </DangerButton>
+                                    )}
+                                </>
+                            )}
+                        </div>
                     </div>
                 </section>
 

@@ -11,6 +11,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Department } from '@/types';
+import { actionGrid } from '@/lib/layout';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -288,41 +289,45 @@ function DepartmentRow({
 
     return (
         <section className="card p-4 sm:p-6">
-            <div className="flex flex-wrap items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold-50 text-primary-700">
-                    <DepartmentIcon name={department.icon} />
-                </span>
-                <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-xl">{department.name}</h2>
-                        {active ? (
-                            <Badge variant="success">Active</Badge>
-                        ) : (
-                            <Badge variant="gold">Coming Soon</Badge>
-                        )}
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-50 text-primary-700">
+                        <DepartmentIcon name={department.icon} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-xl">{department.name}</h2>
+                            {active ? (
+                                <Badge variant="success">Active</Badge>
+                            ) : (
+                                <Badge variant="gold">Coming Soon</Badge>
+                            )}
+                        </div>
+                        <p className="text-sm tabular-nums text-neutral-600">
+                            {department.members_count}{' '}
+                            {department.members_count === 1 ? 'member' : 'members'}
+                        </p>
                     </div>
-                    <p className="text-sm tabular-nums text-neutral-600">
-                        {department.members_count}{' '}
-                        {department.members_count === 1 ? 'member' : 'members'}
-                    </p>
                 </div>
-                <Link
-                    href={route('admin.departments.manage', department.id)}
-                    className="inline-flex items-center rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
-                >
-                    Units and gallery
-                </Link>
-                <SecondaryButton
-                    onClick={() =>
-                        router.patch(
-                            route('admin.departments.update', department.id),
-                            { status: active ? 'coming_soon' : 'active' },
-                            { preserveScroll: true },
-                        )
-                    }
-                >
-                    {active ? 'Set to Coming Soon' : 'Set to Active'}
-                </SecondaryButton>
+                <div className={actionGrid}>
+                    <Link
+                        href={route('admin.departments.manage', department.id)}
+                        className="inline-flex items-center justify-center rounded-lg border border-primary-700 bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                    >
+                        Units and gallery
+                    </Link>
+                    <SecondaryButton
+                        onClick={() =>
+                            router.patch(
+                                route('admin.departments.update', department.id),
+                                { status: active ? 'coming_soon' : 'active' },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        {active ? 'Set to Coming Soon' : 'Set to Active'}
+                    </SecondaryButton>
+                </div>
             </div>
 
             <form

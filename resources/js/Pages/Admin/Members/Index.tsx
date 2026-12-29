@@ -134,8 +134,12 @@ export default function Index({
             <h1 className="text-3xl">Members</h1>
             <div className="gold-rule mb-6" />
 
-            <div className="flex flex-wrap items-center gap-3">
-                <form onSubmit={submitSearch} role="search">
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+                <form
+                    onSubmit={submitSearch}
+                    role="search"
+                    className="col-span-2"
+                >
                     <input
                         type="search"
                         aria-label="Search by name, phone, email or member ID"
@@ -149,7 +153,7 @@ export default function Index({
                     aria-label="Filter by status"
                     value={filters.status ?? ''}
                     onChange={(e) => apply({ status: e.target.value })}
-                    className={inputClass}
+                    className={`w-full sm:w-auto ${inputClass}`}
                 >
                     <option value="">All statuses</option>
                     <option value="active">Active</option>
@@ -160,7 +164,7 @@ export default function Index({
                     aria-label="Filter by unit"
                     value={filters.unit ?? ''}
                     onChange={(e) => apply({ unit: e.target.value })}
-                    className={inputClass}
+                    className={`w-full sm:w-auto ${inputClass}`}
                 >
                     <option value="">All units</option>
                     {units.map((unit) => (
@@ -174,7 +178,7 @@ export default function Index({
                         ...filters,
                         ids: selected,
                     })}
-                    className="ml-auto inline-flex items-center gap-2 rounded-lg border border-primary-700 bg-white px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
+                    className="col-span-2 inline-flex items-center justify-center gap-2 rounded-lg sm:ml-auto border border-primary-700 bg-white px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
                 >
                     <Download size={20} strokeWidth={1.75} aria-hidden="true" />
                     {selected.length ? `Export ${selected.length}` : 'Export'}
