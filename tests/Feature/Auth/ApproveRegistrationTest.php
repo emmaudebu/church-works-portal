@@ -1,0 +1,124 @@
+<?php
+
+use App\Models\Department;
+use App\Models\User;
+use App\Notifications\AccountApproved;
+use App\Notifications\NewRegistration;
+use App\Support\Settings;
+use Database\Seeders\DepartmentSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    $this->seed([RoleSeeder::class, DepartmentSeeder::class]);
+
+    Storage::fake('local');
+
+    $this->technical = Department::firstWhere('slug', 'technical-department');
+    $this->superAdmin = User::factory()->create()->assignRole('super_admin');
+    $this->newcomer = User::factory()->pending()->create([
+        'department_id' => $this->technical->id,
+        'photo' => UploadedFile::fake()->image('me.jpg')->store('photos', 'local'),
+    ])->assignRole('member');
+});
+
+test('a new registration emails each active super admin an approve button', function () {
+    Notification::fake();
+    $suspendedSuperAdmin = User::factory()->suspended()->create()->assignRole('super_admin');
+    $head = User::factory()->create(['department_id' => $this->technical->id])->assignRole('dept_admin');
+
+    $this->post('/register', [
+        'surname' => 'Newman', 'first_name' => 'Grace', 'gender' => 'female', 'marital_status' => 'single',
+        'date_of_birth' => '1995-04-12', 'phone' => '08012345678', 'email' => 'grace@example.com',
+        'address' => '12 Faith Avenue', 'department_id' => $this->technical->id, 'unit' => 'Sound',
+        'born_again' => false, 'baptized' => false, 'foundation_class_done' => false, 'wofbi_done' => false,
+        'next_of_kin_name' => 'Kin', 'next_of_kin_relationship' => 'Sister', 'next_of_kin_phone' => '08098765432',
+        'has_technical_experience' => false,
+        'guarantor_name' => 'Guarantor', 'guarantor_phone' => '08033334444', 'guarantor_address' => '5 Hope Street',
+        'photo' => UploadedFile::fake()->image('me.jpg', 800, 1000), 'declaration' => true,
+        'password' => 'password', 'password_confirmation' => 'password',
+    ])->assertRedirect(route('register.pending'));
+
+    $grace = User::firstWhere('email', 'grace@example.com');
+
+    Notification::assertSentTo($this->superAdmin, NewRegistration::class, function (NewRegistration $notification) use ($grace) {
+        $mail = $notification->toMail($this->superAdmin);
+
+        return $notification->member->is($grace)
+            && str_starts_with($mail->actionUrl, route('register.approve', $grace))
+            && str_contains($mail->actionUrl, 'signature=');
+    });
+    Notification::assertNotSentTo([$suspendedSuperAdmin, $head], NewRegistration::class);
+});
+
+test('the new registration email is not sent when switched off', function () {
+    Notification::fake();
+    Settings::set('mail', ['emails' => ['new_registration' => false]]);
+
+    $this->superAdmin->notify(new NewRegistration($this->newcomer));
+
+    Notification::assertNotSentTo($this->superAdmin, NewRegistration::class);
+});
+
+test('the approve link shows the person without logging in, and only the tap approves them', function () {
+    Notification::fake();
+    $link = NewRegistration::approvalUrl($this->newcomer, $this->superAdmin);
+
+    $this->get($link)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Auth/ApproveRegistration')
+        ->where('member.full_name', $this->newcomer->full_name)
+        ->where('member.status', 'pending')
+        ->where('action', $link));
+
+    expect($this->newcomer->fresh()->status)->toBe('pending');
+
+    $this->post($link)->assertRedirect($link)->assertSessionHas('success');
+
+    expect($this->newcomer->fresh()->status)->toBe('active');
+    Notification::assertSentTo($this->newcomer, AccountApproved::class);
+    $this->assertGuest();
+});
+
+test('an approved person is not approved or emailed again', function () {
+    Notification::fake();
+    $this->newcomer->update(['status' => 'active']);
+
+    $this->post(NewRegistration::approvalUrl($this->newcomer, $this->superAdmin))->assertSessionMissing('success');
+
+    Notification::assertNothingSent();
+});
+
+test('an expired, changed or no longer super admin link shows nothing and approves no one', function (string $url) {
+    $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page->where('member', null));
+    $this->post($url)->assertForbidden();
+
+    expect($this->newcomer->fresh()->status)->toBe('pending');
+})->with([
+    'expired' => function () {
+        $url = NewRegistration::approvalUrl($this->newcomer, $this->superAdmin);
+        $this->travel(NewRegistration::LINK_DAYS + 1)->days();
+
+        return $url;
+    },
+    'sent to someone else' => fn () => str_replace(
+        'by='.$this->superAdmin->id,
+        'by='.User::factory()->create()->assignRole('super_admin')->id,
+        NewRegistration::approvalUrl($this->newcomer, $this->superAdmin),
+    ),
+    'no longer a super admin' => function () {
+        $url = NewRegistration::approvalUrl($this->newcomer, $this->superAdmin);
+        $this->superAdmin->syncRoles(['member']);
+
+        return $url;
+    },
+    'not signed' => fn () => route('register.approve', ['member' => $this->newcomer, 'by' => $this->superAdmin->id]),
+]);
+
+test('the passport photo on the approve page needs its signed link', function () {
+    $this->get(URL::temporarySignedRoute('register.approve.photo', now()->addHour(), $this->newcomer))->assertOk();
+    $this->get(route('register.approve.photo', $this->newcomer))->assertForbidden();
+});

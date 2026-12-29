@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\ApproveRegistrationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -41,6 +42,20 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+});
+
+// The approve button in the new registration email. The link's signature is
+// checked in the controller, so an expired link can say so.
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('register/{member}/approve', [ApproveRegistrationController::class, 'show'])
+        ->name('register.approve');
+
+    Route::post('register/{member}/approve', [ApproveRegistrationController::class, 'store'])
+        ->name('register.approve.store');
+
+    Route::get('register/{member}/approve/photo', [ApproveRegistrationController::class, 'photo'])
+        ->middleware('signed')
+        ->name('register.approve.photo');
 });
 
 Route::middleware('auth')->group(function () {

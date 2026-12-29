@@ -7,6 +7,7 @@ use App\Http\Requests\RegisterMemberRequest;
 use App\Models\Department;
 use App\Models\MemberProfile;
 use App\Models\User;
+use App\Notifications\NewRegistration;
 use App\Notifications\RegistrationReceived;
 use App\Rules\Turnstile;
 use App\Support\Certificates;
@@ -18,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -78,6 +80,11 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         $user->notify(new RegistrationReceived);
+
+        Notification::send(
+            User::role('super_admin')->where('status', 'active')->get(),
+            new NewRegistration($user),
+        );
 
         return to_route('register.pending');
     }

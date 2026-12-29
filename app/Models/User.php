@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\AccountApproved;
 use App\Notifications\ResetPasswordNotification;
 use App\Support\CurrentDepartment;
 use App\Support\Offices;
@@ -241,6 +242,15 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    /**
+     * Let a pending member log in, and email them that they can.
+     */
+    public function approve(): void
+    {
+        $this->update(['status' => 'active']);
+        $this->notify(new AccountApproved);
     }
 
     public function isAdmin(): bool
