@@ -81,10 +81,7 @@ class RegisteredUserController extends Controller
 
         $user->notify(new RegistrationReceived);
 
-        Notification::send(
-            User::role('super_admin')->where('status', 'active')->get(),
-            new NewRegistration($user),
-        );
+        Notification::send(NewRegistration::approvers($user), new NewRegistration($user));
 
         return to_route('register.pending');
     }

@@ -15,7 +15,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Lets a super admin approve someone straight from the new registration email,
+ * Lets an approver approve someone straight from the new registration email,
  * without logging in. The signed link only opens a page; approving takes a tap,
  * so mail scanners that open links can't approve anyone.
  */
@@ -26,7 +26,7 @@ class ApproveRegistrationController extends Controller
      */
     public function show(Request $request, User $member): Response
     {
-        $approver = $this->approver($request);
+        $approver = $this->approver($request, $member);
 
         return Inertia::render('Auth/ApproveRegistration', [
             'church' => Settings::churchHeading(),
@@ -42,7 +42,7 @@ class ApproveRegistrationController extends Controller
      */
     public function store(Request $request, User $member): RedirectResponse
     {
-        abort_unless($this->approver($request), 403);
+        abort_unless($this->approver($request, $member), 403);
 
         if ($member->status !== 'pending') {
             return redirect()->to($request->fullUrl());
@@ -66,10 +66,10 @@ class ApproveRegistrationController extends Controller
     }
 
     /**
-     * The super admin the link was sent to, while the link is valid and they
-     * are still an active super admin.
+     * The person the link was sent to, while the link is valid and they may
+     * still approve the person who registered.
      */
-    private function approver(Request $request): ?User
+    private function approver(Request $request, User $member): ?User
     {
         if (! $request->hasValidSignature()) {
             return null;
@@ -77,7 +77,7 @@ class ApproveRegistrationController extends Controller
 
         $approver = User::find($request->integer('by'));
 
-        return $approver?->isActive() && $approver->hasRole('super_admin') ? $approver : null;
+        return $approver?->isActive() && $approver->isAdmin() && $approver->canManage($member) ? $approver : null;
     }
 
     /**
