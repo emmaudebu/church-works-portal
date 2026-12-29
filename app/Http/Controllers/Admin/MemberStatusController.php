@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Notifications\AccountApproved;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,10 +28,7 @@ class MemberStatusController extends Controller
             ->get()
             ->filter(fn (User $member) => $request->user()->canManage($member));
 
-        $members->each(function (User $member) {
-            $member->update(['status' => 'active']);
-            $member->notify(new AccountApproved);
-        });
+        $members->each->approve();
 
         return back()->with('success', trans_choice('{1} :count member approved.|[2,*] :count members approved.', $members->count()));
     }

@@ -155,7 +155,8 @@ img {
 }
 
 .inner-body a {
-    word-break: break-all;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
 }
 
 /* Subcopy */
